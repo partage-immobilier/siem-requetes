@@ -2,6 +2,22 @@
 
 Chercher sa question dans la page (Ctrl+F), cliquer, copier la requête, changer ce qu'indique la ligne « À modifier ».
 
+## Parcours d'investigation : quoi lancer, dans quel ordre
+
+- [Contournement du WAF (accès direct par l'adresse IP ou par un nom non protégé)](parcours/parcours-d-investigation.md#contournement-du-waf-accès-direct-par-ladresse-ip-ou-par-un-nom-non-protégé)
+- [Une adresse externe signalée](parcours/parcours-d-investigation.md#une-adresse-externe-signalée)
+- [Compte verrouillé ou soupçonné d'être compromis](parcours/parcours-d-investigation.md#compte-verrouillé-ou-soupçonné-dêtre-compromis)
+- [Hameçonnage signalé par un utilisateur](parcours/parcours-d-investigation.md#hameçonnage-signalé-par-un-utilisateur)
+- [Poste suspect](parcours/parcours-d-investigation.md#poste-suspect)
+- [Exfiltration soupçonnée](parcours/parcours-d-investigation.md#exfiltration-soupçonnée)
+- [Déni de service](parcours/parcours-d-investigation.md#déni-de-service)
+- [Règle bruyante à réduire](parcours/parcours-d-investigation.md#règle-bruyante-à-réduire)
+
+## Tutoriels : écrire soi-même une requête
+
+- [Tutoriel : écrire soi-même une requête AQL (QRadar)](tuto/01-ecrire-une-requete-aql.md)
+- [Tutoriel : écrire soi-même une requête Elastic (KQL, ES|QL, DSL)](tuto/02-ecrire-une-requete-elastic.md)
+
 ## AQL : questions fréquentes, réponses directes
 
 - [Qu'est-ce que le WAF a bloqué pour cette adresse sur ce créneau ?](requetes/aql/08-questions-frequentes.md#qf-01-quest-ce-que-le-waf-a-bloqué-pour-cette-adresse-sur-ce-créneau-) `QF-01`

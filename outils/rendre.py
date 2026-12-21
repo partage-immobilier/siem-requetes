@@ -123,6 +123,40 @@ def main() -> int:
             index.append(f"- [{question}]({args.sortie.name}/{d}/{f.name}#{ancre(titre)}) `{ident}`")
             total += 1
         index.append("")
+    cibles = {}
+    for d, f in sources:
+        for titre, _ in sections(f.read_text(encoding="utf-8")):
+            cibles[titre.split(" ")[0]] = (titre, f"{args.sortie.name}/{d}/{f.name}#{ancre(titre)}")
+
+    def lier(texte: str) -> str:
+        def lien(m):
+            if m.group(1) not in cibles:
+                manquants.add("lien " + m.group(1))
+                return m.group(0)
+            titre, chemin = cibles[m.group(1)]
+            return f"[{titre}](../{chemin})"
+        return re.sub(r"\[\[([A-Z0-9-]+)\]\]", lien, texte)
+
+    extras = []
+    for dossier, intitule in (("parcours", "Parcours d'investigation : quoi lancer, dans quel ordre"),
+                              ("tuto", "Tutoriels : écrire soi-même une requête")):
+        for f in sorted((RACINE / "sources" / dossier).glob("*.md")):
+            texte = f.read_text(encoding="utf-8")
+            cible = args.sortie.parent / dossier / f.name
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            cible.write_text(lier(rendre(texte, table, manquants)), encoding="utf-8")
+            if dossier == "parcours":
+                for t in re.findall(r"(?m)^## (.+)$", texte):
+                    extras.append((intitule, f"- [{t}]({dossier}/{f.name}#{ancre(t)})"))
+            else:
+                extras.append((intitule, f"- [{texte.splitlines()[0].lstrip('# ').strip()}]({dossier}/{f.name})"))
+    tete, vu = [], None
+    for intitule, ligne in extras:
+        if intitule != vu:
+            tete += ["", f"## {intitule}", ""]
+            vu = intitule
+        tete.append(ligne)
+    index = index[:4] + tete[1:] + [""] + index[4:]
     (args.sortie.parent / "INDEX.md").write_text("\n".join(index), encoding="utf-8")
     familles = {"cp": "Propriétés QRadar (entre guillemets doubles dans les requêtes)", "val": "Valeurs propres au parsing",
                 "ls": "Types et groupes de sources de journaux", "rs": "Jeux de référence",

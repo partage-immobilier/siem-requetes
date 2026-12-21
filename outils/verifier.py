@@ -61,6 +61,9 @@ def main() -> int:
                     sans_cles = CLE.sub("", sans_alias)
                     for dur in re.findall(r'"[^"\n]+"', sans_cles):
                         pb.append(f"{f.name} : propriété en dur {dur} (utiliser une clé {{{{cp.nom}}}})")
+    for d in ("tuto", "parcours"):
+        for f in sorted((RACINE / "sources" / d).glob("*.md")):
+            utilisees |= set(CLE.findall(f.read_text(encoding="utf-8")))
     for c in sorted(utilisees - definies):
         pb.append(f"clé utilisée mais absente de correspondance.exemple.yaml : {c}")
     for c in sorted(definies - utilisees):

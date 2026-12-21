@@ -7,6 +7,15 @@
 - **Détections** : des fiches au format des bibliothèques publiques de détection, avec la technique MITRE ATT&CK,
   les sources nécessaires et les faux positifs connus, à lancer en recherche planifiée ou à transformer en règle.
 
+## Par où entrer
+
+| Ton besoin | Où aller |
+|---|---|
+| Une alerte à traiter de bout en bout (contournement du WAF, compte compromis, hameçonnage, poste suspect...) | **[Parcours d'investigation](parcours/parcours-d-investigation.md)** : les requêtes à lancer dans l'ordre, et la décision à la fin |
+| Une question précise (« le proxy a-t-il bloqué cet utilisateur ? ») | **[INDEX.md](INDEX.md)**, recherche dans la page |
+| Apprendre à écrire ses propres requêtes | **[Tutoriel AQL](tuto/01-ecrire-une-requete-aql.md)** et **[tutoriel Elastic](tuto/02-ecrire-une-requete-elastic.md)** |
+| Une requête ne renvoie rien, un champ est inconnu | **[CHAMPS.md](CHAMPS.md)** |
+
 ## Comment s'en servir
 
 1. Ouvrir **[INDEX.md](INDEX.md)** et chercher sa question (Ctrl+F) : « le WAF a-t-il bloqué cette adresse »,
@@ -69,7 +78,7 @@ Une seule requête : `python3 outils/rendre.py --id QF-01 --correspondance /chem
 
 ## Organisation du dépôt et contribution
 
-- `requetes/`, `INDEX.md`, `CHAMPS.md` : générés, ne pas les modifier à la main.
+- `requetes/`, `parcours/`, `tuto/`, `INDEX.md`, `CHAMPS.md` : générés, ne pas les modifier à la main.
 - `sources/` : les requêtes d'origine, écrites avec des clés neutres (`{{cp.nom}}`, `{{ls.nom}}`...) définies dans
   `correspondance.exemple.yaml`. Pour ajouter une requête : l'écrire dans `sources/`, puis `python3 outils/rendre.py`.
 - Aucun nom d'organisation, d'application, de serveur, de compte ni d'adresse réelle ; aucun nom de champ propre
