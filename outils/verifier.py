@@ -10,7 +10,8 @@ Vérifie :
      (seuls les alias après AS sont admis) : les propriétés passent par {{cp.nom}} ;
   3. aucun identifiant de requête en double ;
   4. aucune adresse IP publique, aucune adresse e-mail ;
-  5. requetes/ et INDEX.md sont à jour par rapport aux sources (relancer outils/rendre.py sinon) ;
+  5. requetes/, INDEX.md et application.html sont à jour par rapport aux sources
+     (relancer outils/rendre.py et outils/application.py sinon) ;
   6. avec --interdits : aucun des termes de la liste privée (une expression par ligne, insensible à la casse)
      n'apparaît dans les fichiers suivis. Cette liste contient par nature des termes identifiants :
      elle reste hors du dépôt.
@@ -32,7 +33,7 @@ MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 def fichiers():
     for f in sorted(RACINE.rglob("*")):
-        if f.is_file() and ".git" not in f.parts and "rendu" not in f.parts and f.suffix in (".md", ".yaml", ".py", ".txt", ""):
+        if f.is_file() and ".git" not in f.parts and "rendu" not in f.parts and f.suffix in (".md", ".yaml", ".py", ".txt", ".html", ""):
             yield f
 
 
@@ -77,6 +78,11 @@ def main() -> int:
             actuel = RACINE / rel
             if not actuel.exists() or actuel.read_text(encoding="utf-8") != g.read_text(encoding="utf-8"):
                 pb.append(f"{rel} n'est pas à jour : relancer python3 outils/rendre.py")
+    sys.path.insert(0, str(RACINE / "outils"))
+    import application
+    page = RACINE / "application.html"
+    if not page.exists() or page.read_text(encoding="utf-8") != application.fabriquer(RACINE / "correspondance.exemple.yaml"):
+        pb.append("application.html n'est pas à jour : relancer python3 outils/application.py")
     interdits = []
     if args.interdits:
         interdits = [l.strip().lower() for l in args.interdits.read_text(encoding="utf-8").splitlines()

@@ -7,6 +7,18 @@
 - **Détections** : des fiches au format des bibliothèques publiques de détection, avec la technique MITRE ATT&CK,
   les sources nécessaires et les faux positifs connus, à lancer en recherche planifiée ou à transformer en règle.
 
+## L'application : tout dans une page
+
+**`application.html`** réunit la bibliothèque, les parcours, les tutoriels et un **constructeur de requête AQL**
+dans un seul fichier, sans installation ni connexion : le télécharger (bouton « Download raw file » sur sa page
+GitHub) et l'ouvrir dans un navigateur.
+
+- **Requêtes** : chercher sa question, saisir l'adresse, le compte et le créneau dans le bandeau, copier.
+- **Parcours** : une alerte de bout en bout, chaque étape dépliée avec sa requête déjà remplie.
+- **Constructeur AQL** : quatre questions (où chercher, quels filtres, lister ou compter, quelle période), la requête s'écrit.
+- **Mes champs** : écrire une fois les noms de son SIEM, toutes les requêtes et le constructeur les emploient.
+  Ces noms restent dans le navigateur (stockage local), ils ne sont envoyés nulle part ; export et import par fichier.
+
 ## Par où entrer
 
 | Ton besoin | Où aller |
@@ -79,7 +91,8 @@ Une seule requête : `python3 outils/rendre.py --id QF-01 --correspondance /chem
 ## Organisation du dépôt et contribution
 
 - `requetes/`, `parcours/`, `tuto/`, `INDEX.md`, `CHAMPS.md` : générés, ne pas les modifier à la main.
+- `application.html` : généré par `python3 outils/application.py` à partir de `outils/application.gabarit.html` et des sources.
 - `sources/` : les requêtes d'origine, écrites avec des clés neutres (`{{cp.nom}}`, `{{ls.nom}}`...) définies dans
-  `correspondance.exemple.yaml`. Pour ajouter une requête : l'écrire dans `sources/`, puis `python3 outils/rendre.py`.
+  `correspondance.exemple.yaml`. Pour ajouter une requête : l'écrire dans `sources/`, puis `python3 outils/rendre.py` et `python3 outils/application.py`.
 - Aucun nom d'organisation, d'application, de serveur, de compte ni d'adresse réelle ; aucun nom de champ propre
   à un environnement. Contrôle avant chaque commit : `python3 outils/verifier.py`.

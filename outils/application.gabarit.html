@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requêtes SIEM : bibliothèque et constructeur</title>
+<style>
+:root{
+  --fond:#f6f5f1; --carte:#ffffff; --texte:#1d2230; --doux:#5b6475; --trait:#dcd9d0;
+  --accent:#0b5c7a; --accent-fond:#e3f0f5;
+  --oui:#1c6b3c; --oui-fond:#e2f3e8; --part:#8a5a00; --part-fond:#fbefd3; --non:#9b2c2c; --non-fond:#fbe4e4;
+  --code:#f0eee7;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --fond:#14171d; --carte:#1c2029; --texte:#e7e9ee; --doux:#a0a8b8; --trait:#2f3542;
+    --accent:#6ec3e0; --accent-fond:#16313b;
+    --oui:#7fd6a0; --oui-fond:#173324; --part:#f0c36a; --part-fond:#3a2d10; --non:#f29a9a; --non-fond:#3d1c1c;
+    --code:#11141a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fond);color:var(--texte);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.haut{position:sticky;top:0;z-index:5;background:var(--carte);border-bottom:1px solid var(--trait)}
+.tete{max-width:1320px;margin:0 auto;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+h1 span{color:var(--doux);font-weight:400}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:inherit;border:1px solid transparent;background:none;color:var(--doux);padding:6px 12px;border-radius:999px;cursor:pointer}
+nav button:hover{color:var(--texte);background:var(--fond)}
+nav button[aria-current="true"]{background:var(--accent-fond);color:var(--accent);border-color:var(--accent);font-weight:600}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{padding:6px 10px;border:1px solid var(--trait);border-radius:8px;background:var(--fond);color:var(--texte);max-width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#q{margin-left:auto;min-width:240px}
+main{max-width:1320px;margin:0 auto;padding:20px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+main.plein{grid-template-columns:minmax(0,1fr)}
+aside{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+main.plein aside{display:none}
+.filtres{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.bouton,.filtres button{border:1px solid var(--trait);background:var(--carte);border-radius:8px;padding:5px 11px;cursor:pointer}
+.bouton:hover,.filtres button:hover{border-color:var(--accent)}
+.filtres button[aria-pressed="true"]{background:var(--accent-fond);color:var(--accent);border-color:var(--accent);font-weight:600}
+.bouton.fort{background:var(--accent);color:var(--carte);border-color:var(--accent);font-weight:600}
+aside details{margin-bottom:6px;border:1px solid var(--trait);border-radius:8px;background:var(--carte)}
+aside summary{cursor:pointer;padding:7px 10px;font-weight:600;font-size:14px;display:flex;gap:8px;justify-content:space-between}
+aside summary small{color:var(--doux);font-weight:400}
+.item{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--trait);background:none;padding:6px 10px;cursor:pointer;font-size:14px;line-height:1.35}
+.item b{font-size:11.5px;color:var(--doux);font-weight:600;letter-spacing:.03em;display:block}
+.item:hover{background:var(--fond)}
+.item[aria-current="true"]{background:var(--accent-fond)}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:18px 22px;margin-bottom:16px;min-width:0}
+.carte h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.carte h3{font-size:16px;margin:22px 0 6px}
+.carte h4{font-size:14.5px;margin:16px 0 4px}
+.fil{font-size:12.5px;color:var(--doux);margin-bottom:10px}
+.etiq{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.04em;border-radius:5px;padding:1px 7px;background:var(--accent-fond);color:var(--accent);margin-right:6px}
+code{background:var(--code);border-radius:4px;padding:1px 5px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bloc{margin:10px 0 14px;border:1px solid var(--trait);border-radius:8px;overflow:hidden}
+.bloc .barre{display:flex;gap:10px;align-items:center;padding:5px 10px;background:var(--fond);border-bottom:1px solid var(--trait);font-size:12.5px;color:var(--doux)}
+.bloc .barre .reste{color:var(--part)}
+.bloc .barre button{margin-left:auto;font-size:13px;padding:3px 12px}
+pre.req{margin:0;padding:12px 14px;background:var(--code);overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.champ{background:var(--oui-fond);color:var(--oui);border-radius:3px;padding:0 2px}
+.var{background:var(--part-fond);color:var(--part);border-radius:3px;padding:0 2px;font-weight:600}
+.rempli{background:var(--accent-fond);color:var(--accent);border-radius:3px;padding:0 2px;font-weight:600}
+.k{background:var(--oui-fond);color:var(--oui);border-radius:3px;padding:0 3px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.contexte{position:sticky;top:62px;z-index:3;border-color:var(--accent);padding:12px 16px}
+.contexte .ligne{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:end}
+.contexte label,.form label{display:flex;flex-direction:column;font-size:12.5px;color:var(--doux);gap:2px}
+.contexte input[type=number]{width:80px}
+.legende{font-size:12.5px;color:var(--doux);margin-top:8px}
+.tab{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{border:1px solid var(--trait);padding:5px 9px;text-align:left;vertical-align:top}
+th{background:var(--fond);font-weight:600}
+a{color:var(--accent)}
+a.lr{font-weight:600;text-decoration:none;border:1px solid var(--accent);border-radius:5px;padding:0 6px;white-space:nowrap}
+a.lr[aria-expanded="true"]{background:var(--accent-fond)}
+.incruste{border-left:3px solid var(--accent);margin:8px 0 12px;padding:2px 0 2px 14px}
+.incruste h4{margin:4px 0}
+.form{display:grid;gap:14px}
+.form fieldset{border:1px solid var(--trait);border-radius:8px;padding:10px 14px;margin:0;min-width:0}
+.form legend{font-weight:600;font-size:13.5px;padding:0 6px}
+.rang{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:end;margin-bottom:8px}
+.puces{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.puce{display:inline-flex;gap:6px;align-items:center;background:var(--accent-fond);color:var(--accent);border-radius:999px;padding:2px 4px 2px 11px;font-size:13.5px}
+.puce button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;border-radius:999px}
+.puce button:hover{background:var(--carte)}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.deux .collant{position:sticky;top:70px}
+.avis{background:var(--part-fond);color:var(--part);border-radius:8px;padding:8px 12px;font-size:13.5px;margin:10px 0}
+.avis.ok{background:var(--oui-fond);color:var(--oui)}
+td input{width:100%}
+td.etat{white-space:nowrap;font-size:12.5px}
+.modifie{color:var(--oui);font-weight:600}
+.averif{color:var(--part)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;max-height:none}
+  .deux{grid-template-columns:minmax(0,1fr)}
+  .deux .collant,.contexte{position:static}
+  #q{margin-left:0;flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="haut" role="banner"><div class="tete">
+  <h1>Requêtes SIEM <span>bibliothèque et constructeur</span></h1>
+  <nav id="nav">
+    <button data-vue="requetes">Requêtes</button>
+    <button data-vue="parcours">Parcours</button>
+    <button data-vue="constructeur">Constructeur AQL</button>
+    <button data-vue="tutos">Tutoriels</button>
+    <button data-vue="champs">Mes champs</button>
+  </nav>
+  <input id="q" type="search" placeholder="Chercher : proxy bloqué, kerberos, WAF-07…" aria-label="Chercher une requête">
+</div></div>
+<main id="main"><aside id="aside"></aside><section id="contenu"></section></main>
+<script>
+"use strict";
+const D = /*__DONNEES__*/null;
+const STOCK = "siem-requetes.champs";
+let perso = {};
+try { perso = JSON.parse(localStorage.getItem(STOCK) || "{}") || {}; } catch (e) { perso = {}; }
+const vars = {};
+const periode = {mode: "origine", n: 24, unite: "HOURS", debut: "", fin: ""};
+const etat = {vue: "requetes", fam: "tout", id: null, parcours: 0, tuto: 0, q: ""};
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const plat = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const champ = k => (perso[k] !== undefined && perso[k] !== "") ? perso[k] : D.defaut[k];
+const LANGUES = {sql: "AQL (QRadar)", kql: "KQL (Kibana)", esql: "ES|QL", json: "Requête DSL", txt: "Texte"};
+
+const REQ = {};
+D.domaines.forEach((d, n) => d.reqs.forEach(r => {
+  REQ[r.id] = Object.assign({dom: d.titre, fam: d.fam, n: n}, r);
+  REQ[r.id].cherche = plat(r.id + " " + r.q + " " + d.titre + " " + r.h.replace(/<[^>]+>/g, " "));
+}));
+
+/* ---------- rendu d'un bloc de requête ---------- */
+const JETON = /\{\{([a-z]+\.[a-z0-9_]+)\}\}|<[a-zà-ÿ][^<>\n=]{1,40}>/g;
+const TEMPS = /\b(?:LAST \d+ (?:MINUTES|HOURS|DAYS)|START '[^'\n]*' STOP '[^'\n]*')/g;
+
+function clausePeriode(p) {
+  if (p.mode === "last") return "LAST " + (parseInt(p.n, 10) || 1) + " " + p.unite;
+  if (p.mode === "creneau" && p.debut && p.fin) return "START '" + p.debut.replace("T", " ") + "' STOP '" + p.fin.replace("T", " ") + "'";
+  return "";
+}
+function avecPeriode(src, lang) {
+  const c = clausePeriode(periode);
+  if (lang !== "sql" || !c) return src;
+  if (src.search(TEMPS) >= 0) return src.replace(TEMPS, c);
+  return /^\s*SELECT\b/i.test(src) ? src.replace(/\s*$/, "") + "\n" + c : src;
+}
+function rendre(src, lang, fixe) {
+  const s = fixe ? src : avecPeriode(src, lang);
+  let h = "", t = "", fin = 0, m;
+  const reste = [];
+  JETON.lastIndex = 0;
+  while ((m = JETON.exec(s))) {
+    const avant = s.slice(fin, m.index);
+    h += esc(avant); t += avant;
+    if (m[1]) {
+      const v = champ(m[1]);
+      if (v === undefined) { h += esc(m[0]); t += m[0]; }
+      else {
+        const ecrit = m[1].startsWith("cp.") ? '"' + v + '"' : v;
+        h += '<span class="champ" title="Nom propre à ton SIEM (onglet Mes champs, clé ' + esc(m[1]) + ')">' + esc(ecrit) + "</span>";
+        t += ecrit;
+      }
+    } else {
+      const v = fixe ? "" : vars[m[0]];
+      if (v) {
+        const ecrit = lang === "sql" ? v.replace(/'/g, "''") : v;
+        h += '<span class="rempli">' + esc(ecrit) + "</span>"; t += ecrit;
+      } else {
+        h += '<span class="var">' + esc(m[0]) + "</span>"; t += m[0];
+        if (!reste.includes(m[0])) reste.push(m[0]);
+      }
+    }
+    fin = JETON.lastIndex;
+  }
+  h += esc(s.slice(fin)); t += s.slice(fin);
+  return {h: h, t: t, reste: reste};
+}
+function variablesDe(src, lang) {
+  const s = avecPeriode(src, lang), trouve = [];
+  (s.match(JETON) || []).forEach(j => { if (j[0] === "<" && !trouve.includes(j)) trouve.push(j); });
+  return trouve;
+}
+/* transforme les <pre class="req"> d'un conteneur en blocs copiables */
+function habiller(racine) {
+  $$("pre.req", racine).forEach(pre => {
+    if (pre.dataset.pret) return;
+    pre.dataset.pret = "1";
+    pre._src = pre.textContent;
+    const bloc = document.createElement("div");
+    bloc.className = "bloc";
+    bloc.innerHTML = '<div class="barre"><span>' + esc(LANGUES[pre.dataset.lang] || pre.dataset.lang) + '</span><span class="reste"></span><button class="bouton" data-copie>Copier</button></div>';
+    pre.replaceWith(bloc);
+    bloc.appendChild(pre);
+  });
+  $$("span.k", racine).forEach(k => {
+    const v = champ(k.dataset.k);
+    k.textContent = v === undefined ? k.dataset.k : (k.dataset.k.startsWith("cp.") ? '"' + v + '"' : v);
+  });
+  $$("a.lr", racine).forEach(a => { if (REQ[a.dataset.id]) a.title = REQ[a.dataset.id].q; });
+  rafraichir(racine);
+}
+function rafraichir(racine) {
+  $$("pre.req", racine || document).forEach(pre => {
+    if (pre._src === undefined) return;
+    const r = rendre(pre._src, pre.dataset.lang, !!pre.closest("[data-fixe]"));
+    pre.innerHTML = r.h;
+    pre._texte = r.t;
+    const notes = [];
+    if (r.reste.length) notes.push("à remplir : " + r.reste.join(", "));
+    if (/\bHAVING\b|\| WHERE nb|bucket_selector/.test(r.t)) notes.push("seuil à ajuster");
+    $(".reste", pre.parentNode).textContent = notes.join(" · ");
+  });
+}
+function copier(texte, bouton) {
+  const fait = () => { const o = bouton.textContent; bouton.textContent = "Copié"; setTimeout(() => { bouton.textContent = o; }, 1200); };
+  const secours = () => {
+    const z = document.createElement("textarea");
+    z.value = texte; z.style.position = "fixed"; z.style.opacity = "0";
+    document.body.appendChild(z); z.select();
+    try { document.execCommand("copy"); fait(); } catch (e) { bouton.textContent = "Copie impossible"; }
+    z.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(fait, secours); else secours();
+}
+
+/* ---------- panneau de contexte (variables + période) ---------- */
+function panneauContexte(racine) {
+  const boite = $("#contexte");
+  if (!boite) return;
+  const noms = [];
+  let aql = false;
+  $$("pre.req", racine).forEach(pre => {
+    if (pre.dataset.lang === "sql") aql = true;
+    variablesDe(pre._src, pre.dataset.lang).forEach(v => { if (!noms.includes(v)) noms.push(v); });
+  });
+  if (!noms.length && !aql) { boite.hidden = true; return; }
+  boite.hidden = false;
+  let h = '<div class="ligne">';
+  noms.forEach(v => {
+    h += "<label>" + esc(v.slice(1, -1)) + '<input data-var="' + esc(v) + '" value="' + esc(vars[v] || "") + '" placeholder="' + esc(v) + '" autocomplete="off" spellcheck="false"></label>';
+  });
+  if (aql) h += blocPeriode(periode, "per", true);
+  h += '</div><div class="legende"><span class="var">&lt;à remplir&gt;</span> devient <span class="rempli">ta valeur</span> dans toutes les requêtes affichées. '
+     + '<span class="champ">"En vert"</span> : nom propre à ton SIEM, réglable dans « Mes champs ». Les valeurs saisies ici ne sont pas enregistrées.</div>';
+  boite.innerHTML = h;
+}
+function blocPeriode(p, attr, origine) {
+  let h = "<label>Période<select data-" + attr + '="mode">';
+  if (origine) h += '<option value="origine"' + (p.mode === "origine" ? " selected" : "") + ">celle de la requête</option>";
+  h += '<option value="last"' + (p.mode === "last" ? " selected" : "") + ">les dernières…</option>"
+     + '<option value="creneau"' + (p.mode === "creneau" ? " selected" : "") + ">un créneau précis</option></select></label>";
+  if (p.mode === "last") {
+    h += '<label>Durée<input type="number" min="1" data-' + attr + '="n" value="' + esc(p.n) + '"></label><label>Unité<select data-' + attr + '="unite">'
+       + [["MINUTES", "minutes"], ["HOURS", "heures"], ["DAYS", "jours"]].map(u => '<option value="' + u[0] + '"' + (p.unite === u[0] ? " selected" : "") + ">" + u[1] + "</option>").join("") + "</select></label>";
+  }
+  if (p.mode === "creneau") {
+    h += '<label>Début<input type="datetime-local" data-' + attr + '="debut" value="' + esc(p.debut) + '"></label>'
+       + '<label>Fin<input type="datetime-local" data-' + attr + '="fin" value="' + esc(p.fin) + '"></label>';
+  }
+  return h;
+}
+
+/* ---------- vue Requêtes ---------- */
+function listeRequetes() {
+  const mots = plat(etat.q).split(/\s+/).filter(Boolean);
+  let h = '<div class="filtres">' + [["tout", "Tout"], ["aql", "QRadar"], ["elk", "Elastic"]].map(f =>
+    '<button data-fam="' + f[0] + '" aria-pressed="' + (etat.fam === f[0]) + '">' + f[1] + "</button>").join("") + "</div>";
+  let total = 0;
+  D.domaines.forEach((d, n) => {
+    if (etat.fam !== "tout" && d.fam !== etat.fam) return;
+    const garde = d.reqs.filter(r => mots.every(m => REQ[r.id].cherche.includes(m)));
+    if (!garde.length) return;
+    total += garde.length;
+    const ouvert = mots.length || (etat.id && REQ[etat.id] && REQ[etat.id].n === n) || (!etat.id && n === 0);
+    h += "<details" + (ouvert ? " open" : "") + "><summary><span>" + esc(d.titre) + "</span><small>" + garde.length + "</small></summary>";
+    garde.forEach(r => { h += '<button class="item" data-id="' + r.id + '" aria-current="' + (etat.id === r.id) + '"><b>' + r.id + "</b>" + esc(r.q) + "</button>"; });
+    h += "</details>";
+  });
+  if (!total) h += '<p class="legende">Aucune requête ne correspond. Essaie un mot plus court, ou le constructeur.</p>';
+  $("#aside").innerHTML = h;
+}
+function ficheRequete(r, niveau) {
+  const t = niveau || "h2";
+  return "<" + t + '><span class="etiq">' + r.id + "</span>" + esc(r.q) + "</" + t + ">" + (niveau ? "" : '<div class="fil">' + esc(r.dom) + "</div>") + r.h;
+}
+function vueRequetes() {
+  listeRequetes();
+  const c = $("#contenu");
+  if (etat.id && REQ[etat.id]) {
+    c.innerHTML = '<div class="carte contexte" id="contexte" hidden></div><div class="carte" id="fiche">' + ficheRequete(REQ[etat.id]) + "</div>";
+  } else {
+    const nb = Object.keys(REQ).length;
+    c.innerHTML = '<div class="carte"><h2>Par où commencer</h2>'
+      + "<p>" + nb + " requêtes prêtes à copier, classées par question. Trois gestes :</p>"
+      + "<ol><li><strong>Chercher</strong> sa question dans la colonne de gauche ou dans le champ de recherche (« proxy bloqué », « kerberos », « WAF-07 »).</li>"
+      + "<li><strong>Remplir</strong> le bandeau du haut : l'adresse, le compte, le créneau. La requête se met à jour toute seule.</li>"
+      + "<li><strong>Copier</strong> et coller dans le SIEM.</li></ol>"
+      + '<p>Les noms <span class="champ">"en vert"</span> dépendent de ton SIEM : règle-les une fois dans l\'onglet « Mes champs », toutes les requêtes suivent.</p>'
+      + "<p>Une alerte à traiter de bout en bout : onglet « Parcours ». Une requête qui n'existe pas ici : onglet « Constructeur AQL ».</p>"
+      + (D.prive ? '<div class="avis">Version privée : cette page contient les noms réels d\'un environnement. Ne pas la diffuser.</div>' : "")
+      + "</div>";
+  }
+  habiller(c);
+  panneauContexte(c);
+}
+
+/* ---------- vue Parcours ---------- */
+function vueParcours() {
+  $("#aside").innerHTML = D.parcours.map((p, i) =>
+    '<button class="item" style="border:1px solid var(--trait);border-radius:8px;margin-bottom:6px;background:var(--carte)" data-parcours="' + i + '" aria-current="' + (etat.parcours === i) + '">' + esc(p.titre) + "</button>").join("");
+  const p = D.parcours[etat.parcours] || D.parcours[0];
+  const c = $("#contenu");
+  c.innerHTML = '<div class="carte contexte" id="contexte" hidden></div><div class="carte" id="fiche"><h2>' + esc(p.titre) + "</h2>"
+    + '<p class="legende">Clique sur un identifiant pour déplier la requête sous l\'étape. <button class="bouton" data-tout>Tout déplier</button></p>' + p.h + "</div>";
+  habiller(c);
+  panneauContexte(c);
+}
+function basculer(a, forcer) {
+  const hote = a.closest("li,p") || a;
+  const cle = "inc-" + a.dataset.id;
+  const deja = $$(".incruste", hote).find(x => x.dataset.cle === cle);
+  if (deja) { if (forcer) return; deja.remove(); a.setAttribute("aria-expanded", "false"); return; }
+  const r = REQ[a.dataset.id];
+  if (!r) return;
+  const boite = document.createElement("div");
+  boite.className = "incruste"; boite.dataset.cle = cle;
+  boite.innerHTML = ficheRequete(r, "h4");
+  hote.appendChild(boite);
+  a.setAttribute("aria-expanded", "true");
+  habiller(boite);
+}
+
+/* ---------- vue Tutoriels ---------- */
+function vueTutos() {
+  const t = D.tutos[etat.tuto] || D.tutos[0];
+  const c = $("#contenu");
+  c.innerHTML = '<div class="filtres">' + D.tutos.map((x, i) => '<button data-tuto="' + i + '" aria-pressed="' + (etat.tuto === i) + '">' + esc(x.titre) + "</button>").join("")
+    + '</div><div class="carte" data-fixe><h2>' + esc(t.titre) + "</h2>" + t.h + "</div>";
+  habiller(c);
+}
+
+/* ---------- vue Mes champs ---------- */
+const FAMILLES = [["cp", "Propriétés QRadar (écrites entre guillemets doubles dans les requêtes)"], ["val", "Valeurs propres au parsing"],
+  ["ls", "Types et groupes de sources de journaux"], ["rs", "Jeux de référence"], ["idx", "Motifs d'index Elasticsearch"], ["f", "Champs Elasticsearch"]];
+function vueChamps() {
+  const nbPerso = Object.keys(perso).filter(k => perso[k] !== "" && perso[k] !== D.defaut[k]).length;
+  let h = '<div class="carte"><h2>Mes champs</h2>'
+    + "<p>Chaque SIEM nomme ses champs à sa façon. Écris ici le nom utilisé chez toi : toutes les requêtes, les parcours et le constructeur l'emploient aussitôt. "
+    + "Pour retrouver un nom dans QRadar : Admin, Custom Event Properties, ou la liste des colonnes d'une recherche. Dans Kibana : la liste des champs de Discover.</p>"
+    + '<div class="avis ok">Ce que tu saisis reste dans ce navigateur (stockage local de la page) et n\'est envoyé nulle part. ' + nbPerso + " nom(s) personnalisé(s).</div>"
+    + '<div class="rang"><button class="bouton" data-champs="exporter">Exporter mes noms (fichier)</button>'
+    + '<label class="bouton" style="cursor:pointer">Importer un fichier<input type="file" id="import" accept=".yaml,.yml,.txt" hidden></label>'
+    + '<button class="bouton" data-champs="vider">Revenir aux noms ' + (D.prive ? "de cette version" : "d'exemple") + "</button>"
+    + '<input id="qchamp" type="search" placeholder="Filtrer : action, uri, signature…" value="' + esc(etat.qchamp || "") + '"></div>'
+    + '<p class="legende">Format du fichier : une ligne <code>cle: valeur</code>, identique au fichier <code>correspondance.exemple.yaml</code> du dépôt. À garder hors de tout dépôt public.</p></div>';
+  FAMILLES.forEach(f => {
+    const cles = Object.keys(D.defaut).filter(k => k.split(".")[0] === f[0]);
+    if (!cles.length) return;
+    h += '<div class="carte"><h3 style="margin-top:0">' + f[1] + '</h3><div class="tab"><table><thead><tr><th>Sert à</th><th>Nom d\'exemple (dépôt public)</th><th>Mon nom</th><th>État</th></tr></thead><tbody>';
+    cles.forEach(k => {
+      h += '<tr data-ligne="' + plat(k + " " + D.exemple[k] + " " + champ(k)) + '"><td><code>' + esc(k.split(".")[1].replace(/_/g, " ")) + "</code></td><td>" + esc(D.exemple[k])
+        + '</td><td><input data-cle="' + k + '" value="' + esc(champ(k)) + '" spellcheck="false" autocomplete="off" aria-label="Mon nom pour ' + esc(D.exemple[k]) + '"></td><td class="etat" data-etat="' + k + '">' + etatCle(k) + "</td></tr>";
+    });
+    h += "</tbody></table></div></div>";
+  });
+  $("#contenu").innerHTML = h;
+  filtrerChamps();
+}
+function etatCle(k) {
+  if (perso[k] !== undefined && perso[k] !== "" && perso[k] !== D.defaut[k]) return '<span class="modifie">saisi ici</span>';
+  if (D.prive) return D.defaut[k] === D.exemple[k] ? '<span class="averif">à vérifier</span>' : "relevé";
+  return '<span class="averif">exemple</span>';
+}
+function filtrerChamps() {
+  const m = plat(etat.qchamp || "");
+  $$("tr[data-ligne]").forEach(tr => { tr.hidden = !!m && !tr.dataset.ligne.includes(m); });
+}
+function enregistrer() {
+  try { localStorage.setItem(STOCK, JSON.stringify(perso)); } catch (e) { /* stockage indisponible : les noms valent pour la session */ }
+}
+function exporter() {
+  const lignes = ["# Mes noms de champs. Fichier privé : ne pas publier.", ""];
+  Object.keys(D.defaut).forEach(k => lignes.push(k + ": " + champ(k)));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lignes.join("\n") + "\n"], {type: "text/plain"}));
+  a.download = "correspondance.locale.yaml";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importer(texte) {
+  let n = 0;
+  texte.split(/\r?\n/).forEach(l => {
+    l = l.trim();
+    if (!l || l[0] === "#" || !l.includes(":")) return;
+    const k = l.slice(0, l.indexOf(":")).trim(), v = l.slice(l.indexOf(":") + 1).trim();
+    if (k in D.defaut && v) { perso[k] = v; n++; }
+  });
+  enregistrer();
+  return n;
+}
+
+/* ---------- constructeur AQL ---------- */
+/* [identifiant, libellé, type, expression, alias, expression de regroupement, tables] */
+const STD = [
+  ["heure", "Heure", "date", "DATEFORMAT(starttime,'yyyy-MM-dd HH:mm:ss')", "heure", "", "e"],
+  ["heure_f", "Heure du premier paquet", "date", "DATEFORMAT(firstpackettime,'yyyy-MM-dd HH:mm:ss')", "heure", "", "f"],
+  ["sourceip", "Adresse source", "ip", "sourceip", "", "sourceip", "ef"],
+  ["destinationip", "Adresse destination", "ip", "destinationip", "", "destinationip", "ef"],
+  ["sourceport", "Port source", "num", "sourceport", "", "sourceport", "ef"],
+  ["destinationport", "Port destination", "num", "destinationport", "", "destinationport", "ef"],
+  ["username", "Utilisateur", "txt", "username", "", "username", "e"],
+  ["evenement", "Nom de l'événement", "txt", "QIDNAME(qid)", "evenement", "qid", "e"],
+  ["categorie", "Catégorie", "txt", "CATEGORYNAME(category)", "categorie", "category", "e"],
+  ["source_journal", "Source de journaux", "txt", "LOGSOURCENAME(logsourceid)", "source_journal", "logsourceid", "e"],
+  ["type_source", "Type de source", "txt", "LOGSOURCETYPENAME(devicetype)", "type_source", "devicetype", "e"],
+  ["protocole", "Protocole", "txt", "PROTOCOLNAME(protocolid)", "protocole", "protocolid", "ef"],
+  ["application", "Application reconnue", "txt", "APPLICATIONNAME(applicationid)", "application", "applicationid", "f"],
+  ["sourcebytes", "Octets émis", "num", "sourcebytes", "", "sourcebytes", "f"],
+  ["destinationbytes", "Octets reçus", "num", "destinationbytes", "", "destinationbytes", "f"],
+  ["magnitude", "Magnitude", "num", "magnitude", "", "magnitude", "e"],
+  ["brut", "Message brut", "txt", "UTF8(payload)", "brut", "", "e"]
+];
+const OPS = [["=", "est égal à"], ["!=", "est différent de"], ["contient", "contient"], ["pascontient", "ne contient pas"], ["commence", "commence par"],
+  ["in", "est dans la liste (a, b, c)"], ["cidr", "est dans le réseau (CIDR)"], [">", "supérieur à"], ["<", "inférieur à"],
+  ["vide", "est vide"], ["nonvide", "n'est pas vide"], ["ref", "est dans le jeu de référence"], ["nonref", "n'est pas dans le jeu de référence"]];
+const C = {table: "events", perim: "", mode: "liste", cols: ["heure", "evenement", "sourceip", "destinationip", "username"],
+  filtres: [{c: "sourceip", op: "=", v: ""}], groupes: ["sourceip"], distincts: [], bornes: true, seuil: "", limite: 100, tri: "DESC",
+  per: {mode: "last", n: 24, unite: "HOURS", debut: "", fin: ""}};
+
+function catalogue() {
+  const lettre = C.table === "events" ? "e" : "f";
+  const liste = STD.filter(s => s[6].includes(lettre)).map(s => ({id: s[0], lib: s[1], type: s[2], expr: s[3], alias: s[4], grp: s[5], perso: false}));
+  if (lettre === "e") Object.keys(D.defaut).filter(k => k.startsWith("cp.")).forEach(k => {
+    liste.push({id: k, lib: champ(k), type: "txt", expr: '"' + champ(k) + '"', alias: "", grp: '"' + champ(k) + '"', perso: true});
+  });
+  return liste;
+}
+function optionsChamps(cat, filtre, choisi, vide) {
+  const ok = cat.filter(filtre);
+  const o = x => '<option value="' + esc(x.id) + '"' + (x.id === choisi ? " selected" : "") + ">" + esc(x.lib) + "</option>";
+  return (vide ? '<option value="">' + vide + "</option>" : "")
+    + '<optgroup label="Champs standard">' + ok.filter(x => !x.perso).map(o).join("") + "</optgroup>"
+    + (ok.some(x => x.perso) ? '<optgroup label="Mes champs (propriétés)">' + ok.filter(x => x.perso).sort((a, b) => a.lib.localeCompare(b.lib)).map(o).join("") + "</optgroup>" : "");
+}
+function puces(cat, liste, nom) {
+  return '<div class="puces">' + liste.map((id, i) => {
+    const x = cat.find(y => y.id === id);
+    return x ? '<span class="puce">' + esc(x.lib) + '<button data-retire="' + nom + '" data-i="' + i + '" aria-label="Retirer ' + esc(x.lib) + '">×</button></span>' : "";
+  }).join("") + "</div>";
+}
+function nettoyer(cat) {
+  const existe = id => cat.some(x => x.id === id);
+  ["cols", "groupes", "distincts"].forEach(n => { C[n] = C[n].filter(existe); });
+  C.filtres = C.filtres.filter(f => existe(f.c));
+  if (C.table !== "events") C.perim = "";
+}
+function formulaire() {
+  const cat = catalogue();
+  nettoyer(cat);
+  const filtrable = x => x.type !== "date";
+  const groupable = x => x.grp !== "";
+  let h = '<fieldset><legend>1. Où chercher</legend><div class="rang">'
+    + '<label>Table<select data-c="table"><option value="events"' + (C.table === "events" ? " selected" : "") + ">événements (journaux)</option>"
+    + '<option value="flows"' + (C.table === "flows" ? " selected" : "") + ">flux réseau</option></select></label>";
+  if (C.table === "events") {
+    h += '<label>Équipement<select data-c="perim"><option value="">tous</option>'
+      + Object.keys(D.defaut).filter(k => k.startsWith("ls.")).map(k => '<option value="' + k + '"' + (C.perim === k ? " selected" : "") + ">" + esc(champ(k)) + (k.endsWith("_groupe") ? " (groupe)" : "") + "</option>").join("")
+      + "</select></label>";
+  }
+  h += "</div></fieldset>";
+  h += '<fieldset><legend>2. Filtrer (toutes les conditions doivent être vraies)</legend>';
+  C.filtres.forEach((f, i) => {
+    const sansValeur = f.op === "vide" || f.op === "nonvide";
+    const ref = f.op === "ref" || f.op === "nonref";
+    h += '<div class="rang"><label>Champ<select data-f="c" data-i="' + i + '">' + optionsChamps(cat, filtrable, f.c) + "</select></label>"
+      + '<label>Condition<select data-f="op" data-i="' + i + '">' + OPS.map(o => '<option value="' + o[0] + '"' + (f.op === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></label>"
+      + (sansValeur ? "" : '<label>Valeur<input data-f="v" data-i="' + i + '" value="' + esc(f.v) + '"' + (ref ? ' list="jeux" placeholder="nom du jeu"' : ' placeholder="valeur"') + ' spellcheck="false" autocomplete="off"></label>')
+      + '<button class="bouton" data-retire="filtres" data-i="' + i + '" aria-label="Retirer ce filtre">Retirer</button></div>';
+  });
+  h += '<datalist id="jeux">' + Object.keys(D.defaut).filter(k => k.startsWith("rs.")).map(k => '<option value="' + esc(champ(k)) + '">').join("") + "</datalist>"
+    + '<button class="bouton" data-ajoute="filtre">+ Ajouter un filtre</button></fieldset>';
+  h += '<fieldset><legend>3. Que veux-tu obtenir</legend><div class="filtres">'
+    + '<button data-mode="liste" aria-pressed="' + (C.mode === "liste") + '">Voir les lignes une par une</button>'
+    + '<button data-mode="compte" aria-pressed="' + (C.mode === "compte") + '">Compter par…</button></div>';
+  if (C.mode === "liste") {
+    h += "<div>Colonnes affichées :</div>" + puces(cat, C.cols, "cols")
+      + '<div class="rang"><select data-ajoute-champ="cols" aria-label="Ajouter une colonne">' + optionsChamps(cat, x => !C.cols.includes(x.id), "", "+ ajouter une colonne") + "</select>"
+      + '<label>Ordre<select data-c="tri"><option value="DESC"' + (C.tri === "DESC" ? " selected" : "") + ">les plus récents d'abord</option><option value=\"ASC\"" + (C.tri === "ASC" ? " selected" : "") + ">les plus anciens d'abord</option></select></label></div>";
+  } else {
+    h += "<div>Compter par (une ligne par valeur) :</div>" + puces(cat, C.groupes, "groupes")
+      + '<div class="rang"><select data-ajoute-champ="groupes" aria-label="Ajouter un regroupement">' + optionsChamps(cat, x => groupable(x) && !C.groupes.includes(x.id), "", "+ ajouter un regroupement") + "</select></div>"
+      + "<div>Compter aussi le nombre de valeurs différentes de :</div>" + puces(cat, C.distincts, "distincts")
+      + '<div class="rang"><select data-ajoute-champ="distincts" aria-label="Ajouter un décompte de valeurs différentes">' + optionsChamps(cat, x => groupable(x) && !C.distincts.includes(x.id) && !C.groupes.includes(x.id), "", "+ ajouter") + "</select></div>"
+      + '<div class="rang"><label style="flex-direction:row;align-items:center;gap:6px;color:var(--texte);font-size:14px"><input type="checkbox" data-c="bornes"' + (C.bornes ? " checked" : "") + "> première et dernière apparition</label>"
+      + '<label>Ne garder que si le total dépasse<input type="number" min="0" data-c="seuil" value="' + esc(C.seuil) + '" placeholder="pas de seuil" style="width:150px"></label></div>';
+  }
+  h += "</fieldset>";
+  h += '<fieldset><legend>4. Période et volume</legend><div class="rang">' + blocPeriode(C.per, "cper", false)
+    + '<label>Nombre de lignes au plus<input type="number" min="1" data-c="limite" value="' + esc(C.limite) + '" style="width:110px"></label></div></fieldset>';
+  return h;
+}
+function litteral(x, v) {
+  v = v.trim();
+  if (x.type === "num" && /^-?\d+(\.\d+)?$/.test(v)) return v;
+  return "'" + v.replace(/'/g, "''") + "'";
+}
+function condition(cat, f) {
+  const x = cat.find(y => y.id === f.c);
+  if (!x) return "";
+  const e = x.expr, v = f.v.trim() === "" ? "<valeur>" : f.v.trim(), q = s => "'" + s.replace(/'/g, "''") + "'";
+  switch (f.op) {
+    case "=": case "!=": case ">": case "<": return e + " " + f.op + " " + litteral(x, v);
+    case "contient": return e + " ILIKE " + q("%" + v + "%");
+    case "pascontient": return "NOT (" + e + " ILIKE " + q("%" + v + "%") + ")";
+    case "commence": return e + " ILIKE " + q(v + "%");
+    case "in": return e + " IN (" + v.split(",").map(s => s.trim()).filter(Boolean).map(s => litteral(x, s)).join(", ") + ")";
+    case "cidr": return "INCIDR(" + q(v) + ", " + e + ")";
+    case "vide": return e + " IS NULL";
+    case "nonvide": return e + " IS NOT NULL";
+    case "ref": return "REFERENCESETCONTAINS(" + q(v) + ", " + e + ")";
+    case "nonref": return "NOT REFERENCESETCONTAINS(" + q(v) + ", " + e + ")";
+  }
+  return "";
+}
+function genererAql() {
+  const cat = catalogue(), trouve = id => cat.find(x => x.id === id);
+  const ev = C.table === "events", temps = ev ? "starttime" : "firstpackettime", total = ev ? "SUM(eventcount)" : "COUNT(*)";
+  const col = x => x.expr + (x.alias ? " AS " + x.alias : "");
+  const notes = [];
+  let select;
+  if (C.mode === "liste") {
+    select = C.cols.map(trouve).filter(Boolean).map(col);
+    if (!select.length) { select = ["*"]; notes.push("Aucune colonne choisie : la requête renvoie tout (SELECT *)."); }
+  } else {
+    select = C.groupes.map(trouve).filter(Boolean).map(col);
+    select.push(total + " AS nb");
+    C.distincts.map(trouve).filter(Boolean).forEach(x => select.push("UNIQUECOUNT(" + x.grp + ") AS nb_" + (x.alias || x.id.replace(/^cp\./, "")).replace(/[^a-z0-9_]/gi, "_")));
+    if (C.bornes) select.push("DATEFORMAT(MIN(" + temps + "),'yyyy-MM-dd HH:mm') AS premier", "DATEFORMAT(MAX(" + temps + "),'yyyy-MM-dd HH:mm') AS dernier");
+    if (!C.groupes.length) notes.push("Aucun regroupement : la requête renvoie un seul total.");
+  }
+  const lignes = [];
+  let courant = "SELECT ";
+  select.forEach((s, i) => {
+    const morceau = s + (i < select.length - 1 ? ", " : "");
+    if ((courant + morceau).length > 118 && courant.trim() !== "SELECT") { lignes.push(courant.replace(/\s+$/, "")); courant = "       "; }
+    courant += morceau;
+  });
+  lignes.push(courant);
+  lignes.push("FROM " + C.table);
+  const conds = [];
+  if (C.perim) conds.push((C.perim.endsWith("_groupe") ? "LOGSOURCEGROUPNAME(devicegrouplist)" : "LOGSOURCETYPENAME(devicetype)") + " = '" + champ(C.perim).replace(/'/g, "''") + "'");
+  C.filtres.forEach(f => { const c = condition(cat, f); if (c) conds.push(c); });
+  conds.forEach((c, i) => lignes.push((i ? "  AND " : "WHERE ") + c));
+  if (!conds.length) notes.push("Aucun filtre : sur une longue période la recherche sera lente. Ajoute au moins l'équipement ou une adresse.");
+  if (C.mode === "compte") {
+    if (C.groupes.length) lignes.push("GROUP BY " + C.groupes.map(trouve).filter(Boolean).map(x => x.grp).join(", "));
+    if (String(C.seuil).trim() !== "") lignes.push("HAVING " + total + " > " + (parseInt(C.seuil, 10) || 0));
+    lignes.push("ORDER BY nb DESC");
+  } else lignes.push("ORDER BY " + temps + " " + C.tri);
+  lignes.push("LIMIT " + (parseInt(C.limite, 10) || 100));
+  const p = clausePeriode(C.per);
+  if (p) lignes.push(p); else notes.push("Créneau incomplet : sans début ni fin, QRadar ne cherche que sur les cinq dernières minutes.");
+  if (C.per.mode === "last" && C.per.unite === "DAYS" && parseInt(C.per.n, 10) > 7) notes.push("Plus de sept jours : prévoir une recherche longue, resserrer les filtres.");
+  if (lignes.join("\n").includes("<valeur>")) notes.push("Un filtre n'a pas de valeur : remplace <valeur> avant de lancer.");
+  return {texte: lignes.join("\n"), notes: notes};
+}
+function majSortie() {
+  const r = genererAql();
+  const pre = $("#sortie");
+  if (!pre) return;
+  pre.textContent = r.texte;
+  pre._texte = r.texte;
+  $("#notes").innerHTML = r.notes.map(n => '<div class="avis">' + esc(n) + "</div>").join("");
+}
+function vueConstructeur() {
+  $("#contenu").innerHTML = '<div class="deux"><div class="carte"><h2>Constructeur de requête AQL</h2>'
+    + '<p class="legende">Réponds aux quatre questions, la requête s\'écrit à droite. Les champs proposés viennent de l\'onglet « Mes champs ».</p>'
+    + '<div class="form" id="form"></div></div>'
+    + '<div class="carte collant"><h3 style="margin-top:0">Ta requête</h3><div class="bloc"><div class="barre"><span>AQL (QRadar)</span><button class="bouton fort" data-copie>Copier</button></div><pre class="req" id="sortie"></pre></div>'
+    + '<div id="notes"></div><p class="legende">Pour comprendre chaque ligne : onglet « Tutoriels ». Pour une requête Elastic, pars d\'un modèle de la bibliothèque (filtre « Elastic »).</p></div></div>';
+  $("#form").innerHTML = formulaire();
+  majSortie();
+}
+function refaireForm() { $("#form").innerHTML = formulaire(); majSortie(); }
+
+/* ---------- navigation ---------- */
+function afficher() {
+  $$("#nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.vue === etat.vue)));
+  $("#main").classList.toggle("plein", !["requetes", "parcours"].includes(etat.vue));
+  $("#q").hidden = etat.vue !== "requetes";
+  ({requetes: vueRequetes, parcours: vueParcours, constructeur: vueConstructeur, tutos: vueTutos, champs: vueChamps}[etat.vue])();
+}
+function aller(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("r=") && REQ[h.slice(2)]) { etat.vue = "requetes"; etat.id = h.slice(2); }
+  else if (h.startsWith("p=")) { etat.vue = "parcours"; etat.parcours = parseInt(h.slice(2), 10) || 0; }
+  else if (h.startsWith("t=")) { etat.vue = "tutos"; etat.tuto = parseInt(h.slice(2), 10) || 0; }
+  else if (["constructeur", "tutos", "champs", "parcours"].includes(h)) etat.vue = h;
+  else { etat.vue = "requetes"; etat.id = null; }
+  afficher();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+document.addEventListener("click", e => {
+  const c = e.target.closest("button, a");
+  if (!c) return;
+  const d = c.dataset;
+  if (d.vue) { e.preventDefault(); aller(d.vue === "requetes" ? "#" : "#" + d.vue); if (d.vue === "requetes" && !location.hash) route(); }
+  else if (d.copie !== undefined) copier($("pre", c.closest(".bloc"))._texte || "", c);
+  else if (d.fam) { etat.fam = d.fam; listeRequetes(); }
+  else if (c.classList.contains("item") && d.id) aller("#r=" + d.id);
+  else if (d.parcours !== undefined) aller("#p=" + d.parcours);
+  else if (d.tuto !== undefined) aller("#t=" + d.tuto);
+  else if (c.classList.contains("lr") && etat.vue === "parcours") { e.preventDefault(); basculer(c); panneauContexte($("#contenu")); }
+  else if (d.tout !== undefined) { $$("#fiche > ol a.lr, #fiche > p a.lr, #fiche > ul a.lr").forEach(a => basculer(a, true)); panneauContexte($("#contenu")); }
+  else if (d.champs === "exporter") exporter();
+  else if (d.champs === "vider") { if (confirm("Effacer tous les noms saisis dans ce navigateur ?")) { perso = {}; enregistrer(); vueChamps(); } }
+  else if (d.mode) { C.mode = d.mode; refaireForm(); }
+  else if (d.ajoute === "filtre") { C.filtres.push({c: "sourceip", op: "=", v: ""}); refaireForm(); }
+  else if (d.retire) { C[d.retire].splice(parseInt(d.i, 10), 1); refaireForm(); }
+});
+document.addEventListener("input", e => {
+  const c = e.target, d = c.dataset;
+  if (c.id === "q") { etat.q = c.value; listeRequetes(); }
+  else if (c.id === "qchamp") { etat.qchamp = c.value; filtrerChamps(); }
+  else if (d.var) { vars[d.var] = c.value.trim(); rafraichir($("#contenu")); }
+  else if (d.per && c.tagName === "INPUT") { periode[d.per] = c.value; rafraichir($("#contenu")); }
+  else if (d.cle) {
+    if (c.value.trim() === "" || c.value.trim() === D.defaut[d.cle]) delete perso[d.cle]; else perso[d.cle] = c.value.trim();
+    enregistrer();
+    $('[data-etat="' + d.cle + '"]').innerHTML = etatCle(d.cle);
+    c.closest("tr").dataset.ligne = plat(d.cle + " " + D.exemple[d.cle] + " " + champ(d.cle));
+  }
+  else if (d.f === "v") { C.filtres[parseInt(d.i, 10)].v = c.value; majSortie(); }
+  else if (d.cper && c.tagName === "INPUT") { C.per[d.cper] = c.value; majSortie(); }
+  else if (d.c && c.tagName === "INPUT" && c.type !== "checkbox") { C[d.c] = c.value; majSortie(); }
+});
+document.addEventListener("change", e => {
+  const c = e.target, d = c.dataset;
+  if (d.per && c.tagName === "SELECT") { periode[d.per] = c.value; const r = $("#contenu"); rafraichir(r); panneauContexte(r); }
+  else if (c.id === "import" && c.files[0]) c.files[0].text().then(t => { const n = importer(t); vueChamps(); alert(n + " nom(s) importé(s)."); });
+  else if (d.cper && c.tagName === "SELECT") { C.per[d.cper] = c.value; refaireForm(); }
+  else if (d.c && c.type === "checkbox") { C[d.c] = c.checked; majSortie(); }
+  else if (d.c && c.tagName === "SELECT") { C[d.c] = c.value; refaireForm(); }
+  else if (d.f && c.tagName === "SELECT") { C.filtres[parseInt(d.i, 10)][d.f] = c.value; refaireForm(); }
+  else if (d.ajouteChamp && c.value) { C[d.ajouteChamp].push(c.value); refaireForm(); }
+});
+route();
+</script>
+</body>
+</html>
