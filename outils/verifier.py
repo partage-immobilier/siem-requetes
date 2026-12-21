@@ -25,7 +25,7 @@ import sys
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 CLE = re.compile(r"\{\{([a-z]+\.[a-z0-9_]+)\}\}")
 BLOC = re.compile(r"```(sql|aql|kql|esql|json)\n(.*?)```", re.S)
-TITRE = re.compile(r"^### ([A-Z]+-[0-9]+[a-z]?) ", re.M)
+TITRE = re.compile(r"^### ([A-Z0-9]+(?:-[A-Z]+)?-[0-9]+[a-z]?) ", re.M)
 IP = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 

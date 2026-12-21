@@ -133,3 +133,28 @@ ls.vpn_type: VPN Gateway
 ls.edr_type: Endpoint Protection
 ls.linux_type: Linux OS
 ls.bdd_type: Database Audit
+
+# --- Ajouts : protocoles réseau et détections ---
+cp.krb_code_echec: Failure Code
+cp.win_paquet_auth: Authentication Package
+cp.win_poste_appelant: Workstation Name
+cp.ad_objet: Object DN
+cp.ad_attribut: Attribute Name
+cp.ldap_filtre: LDAP Filter
+cp.ldap_type_liaison: Bind Type
+cp.smb_operation: SMB Operation
+cp.ssh_methode: SSH Auth Method
+cp.tls_nom_serveur: TLS Server Name
+cp.tls_sujet: Certificate Subject
+cp.radius_raison: Reason Code
+cp.reseau_port_commutateur: Switch Port
+ls.samba_type: Samba Server
+ls.ldap_type: Directory Server
+ls.radius_type: RADIUS Server
+ls.commutateur_type: Network Switch
+ls.sonde_type: Network Sensor
+rs.controleurs_domaine: Domain_Controllers_IP
+rs.domaines_dns_dynamiques: Dynamic_DNS_Domains
+rs.domaines_acces_distant: Remote_Access_Tool_Domains
+rs.noeuds_tor: Tor_Exit_Nodes
+rs.cartes_reseau_autorisees: Authorized_MAC_Addresses

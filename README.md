@@ -1,6 +1,11 @@
 # Requêtes SIEM : QRadar (AQL) et Elastic (KQL, ES|QL, DSL)
 
-217 requêtes d'investigation prêtes à copier, classées par question.
+314 requêtes prêtes à copier, en trois parties :
+
+- **Questions** : la demande telle qu'on la reçoit (« le WAF a-t-il bloqué cette adresse », « le proxy a-t-il bloqué cet utilisateur »).
+- **Investigation** : par équipement et par protocole (pare-feu, DNS, VPN, Kerberos, NTLM, LDAP, Samba, SSH, bureau à distance, RADIUS, commutateurs, flux).
+- **Détections** : des fiches au format des bibliothèques publiques de détection, avec la technique MITRE ATT&CK,
+  les sources nécessaires et les faux positifs connus, à lancer en recherche planifiée ou à transformer en règle.
 
 ## Comment s'en servir
 
@@ -25,18 +30,21 @@ et les deux dates de la dernière ligne, rien d'autre.
 
 ## Domaines couverts
 
-| Domaine | Requêtes |
-|---|---|
-| Questions fréquentes (WAF, proxy, pare-feu, comptes, adresses) | QF-01 à 18 |
-| Gabarits et santé de la collecte | BASE, COL |
-| Pare-feu applicatif, anti-DDoS, DNS | WAF, DDOS, DNS |
-| Authentification et annuaire, postes Windows, partages de fichiers | AUTH, POSTE, PART |
-| DHCP, détection d'intrusion | DHCP, IDS |
-| Pare-feu, proxy, serveur web | PF, PROXY, WEB |
-| Messagerie, accès distant | MAIL, VPN |
-| Protection des postes, Linux, bases de données | EDR, LINUX, BDD |
-| Offenses, règles, chasse | OFF, CHA |
-| Elastic : filtres Kibana, ES\|QL, DSL | KQL, ESQL, DSL |
+| Partie | Domaine | Requêtes |
+|---|---|---|
+| Questions | WAF, proxy, pare-feu, comptes, adresses | QF |
+| Investigation | gabarits, santé de la collecte | BASE, COL |
+| Investigation | pare-feu applicatif, anti-DDoS, DNS | WAF, DDOS, DNS |
+| Investigation | authentification et annuaire, postes Windows, partages | AUTH, POSTE, PART |
+| Investigation | Kerberos, NTLM, LDAP, Samba, SSH, bureau à distance, RADIUS | KRB, NTLM, LDAP, SMB, SSH, RDP, RAD |
+| Investigation | commutateurs, flux et autres protocoles | L2, NET |
+| Investigation | DHCP, détection d'intrusion, pare-feu, proxy, serveur web | DHCP, IDS, PF, PROXY, WEB |
+| Investigation | messagerie, accès distant, protection des postes, Linux, bases de données | MAIL, VPN, EDR, LINUX, BDD |
+| Investigation | offenses, règles, chasse | OFF, CHA |
+| Détections | identité et annuaire | DET-ID |
+| Détections | réseau | DET-NET |
+| Détections | Windows, Linux, web | DET-WIN, DET-LIN, DET-WEB |
+| Elastic | filtres Kibana, ES\|QL, DSL | KQL, ESQL, DSL |
 
 ## Adapter toute la bibliothèque à son SIEM en une fois
 

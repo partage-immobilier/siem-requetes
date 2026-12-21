@@ -207,6 +207,115 @@ Chercher sa question dans la page (Ctrl+F), cliquer, copier la requête, changer
 - [Une machine parcourt-elle les partages de tout le réseau ?](requetes/aql/11-bases-de-donnees-partages.md#part-05-une-machine-parcourt-elle-les-partages-de-tout-le-réseau-) `PART-05`
 - [Suppressions de fichiers par un compte](requetes/aql/11-bases-de-donnees-partages.md#part-06-suppressions-de-fichiers-par-un-compte) `PART-06`
 
+## AQL : investigation par protocole
+
+- [Toute l'activité Kerberos d'un compte](requetes/aql/12-investigation-par-protocole.md#krb-01-toute-lactivité-kerberos-dun-compte) `KRB-01`
+- [Échecs Kerberos par code](requetes/aql/12-investigation-par-protocole.md#krb-02-échecs-kerberos-par-code) `KRB-02`
+- [Tickets demandés par une machine](requetes/aql/12-investigation-par-protocole.md#krb-03-tickets-demandés-par-une-machine) `KRB-03`
+- [Répartition des types de chiffrement](requetes/aql/12-investigation-par-protocole.md#krb-04-répartition-des-types-de-chiffrement) `KRB-04`
+- [Authentifications NTLM d'un compte](requetes/aql/12-investigation-par-protocole.md#ntlm-01-authentifications-ntlm-dun-compte) `NTLM-01`
+- [Qui utilise encore NTLM plutôt que Kerberos ?](requetes/aql/12-investigation-par-protocole.md#ntlm-02-qui-utilise-encore-ntlm-plutôt-que-kerberos-) `NTLM-02`
+- [Liaisons LDAP non signées ou en clair](requetes/aql/12-investigation-par-protocole.md#ldap-01-liaisons-ldap-non-signées-ou-en-clair) `LDAP-01`
+- [Recherches LDAP coûteuses ou très larges](requetes/aql/12-investigation-par-protocole.md#ldap-02-recherches-ldap-coûteuses-ou-très-larges) `LDAP-02`
+- [Échecs de liaison LDAP par adresse](requetes/aql/12-investigation-par-protocole.md#ldap-03-échecs-de-liaison-ldap-par-adresse) `LDAP-03`
+- [Modifications d'un objet de l'annuaire](requetes/aql/12-investigation-par-protocole.md#ldap-04-modifications-dun-objet-de-lannuaire) `LDAP-04`
+- [Modifications de stratégies de groupe](requetes/aql/12-investigation-par-protocole.md#ldap-05-modifications-de-stratégies-de-groupe) `LDAP-05`
+- [Authentifications sur un serveur Samba](requetes/aql/12-investigation-par-protocole.md#smb-01-authentifications-sur-un-serveur-samba) `SMB-01`
+- [Échecs d'authentification Samba par adresse](requetes/aql/12-investigation-par-protocole.md#smb-02-échecs-dauthentification-samba-par-adresse) `SMB-02`
+- [Opérations d'un compte sur les fichiers d'un partage Samba](requetes/aql/12-investigation-par-protocole.md#smb-03-opérations-dun-compte-sur-les-fichiers-dun-partage-samba) `SMB-03`
+- [Répartition des opérations par compte](requetes/aql/12-investigation-par-protocole.md#smb-04-répartition-des-opérations-par-compte) `SMB-04`
+- [Qui parle en SMB à qui (flux)](requetes/aql/12-investigation-par-protocole.md#smb-05-qui-parle-en-smb-à-qui-flux) `SMB-05`
+- [Connexions SSH réussies par compte et par adresse](requetes/aql/12-investigation-par-protocole.md#ssh-01-connexions-ssh-réussies-par-compte-et-par-adresse) `SSH-01`
+- [Connexions par mot de passe là où une clé est attendue](requetes/aql/12-investigation-par-protocole.md#ssh-02-connexions-par-mot-de-passe-là-où-une-clé-est-attendue) `SSH-02`
+- [Rebonds : une machine interne qui ouvre du SSH vers beaucoup d'autres](requetes/aql/12-investigation-par-protocole.md#ssh-03-rebonds--une-machine-interne-qui-ouvre-du-ssh-vers-beaucoup-dautres) `SSH-03`
+- [Sessions SSH longues ou volumineuses](requetes/aql/12-investigation-par-protocole.md#ssh-04-sessions-ssh-longues-ou-volumineuses) `SSH-04`
+- [Sessions de bureau à distance ouvertes sur une machine](requetes/aql/12-investigation-par-protocole.md#rdp-01-sessions-de-bureau-à-distance-ouvertes-sur-une-machine) `RDP-01`
+- [Qui fait du bureau à distance vers qui (flux)](requetes/aql/12-investigation-par-protocole.md#rdp-02-qui-fait-du-bureau-à-distance-vers-qui-flux) `RDP-02`
+- [Refus d'accès au réseau par motif](requetes/aql/12-investigation-par-protocole.md#rad-01-refus-daccès-au-réseau-par-motif) `RAD-01`
+- [Historique d'accès au réseau d'un compte ou d'une carte](requetes/aql/12-investigation-par-protocole.md#rad-02-historique-daccès-au-réseau-dun-compte-ou-dune-carte) `RAD-02`
+- [Violations de sécurité de port](requetes/aql/12-investigation-par-protocole.md#l2-01-violations-de-sécurité-de-port) `L2-01`
+- [Ports qui montent et tombent sans arrêt](requetes/aql/12-investigation-par-protocole.md#l2-02-ports-qui-montent-et-tombent-sans-arrêt) `L2-02`
+- [Changements de configuration des équipements réseau](requetes/aql/12-investigation-par-protocole.md#l2-03-changements-de-configuration-des-équipements-réseau) `L2-03`
+- [Qui parle à qui sur un port donné](requetes/aql/12-investigation-par-protocole.md#net-01-qui-parle-à-qui-sur-un-port-donné) `NET-01`
+- [Protocoles en clair encore utilisés](requetes/aql/12-investigation-par-protocole.md#net-02-protocoles-en-clair-encore-utilisés) `NET-02`
+- [Envois de courrier hors des serveurs de messagerie](requetes/aql/12-investigation-par-protocole.md#net-03-envois-de-courrier-hors-des-serveurs-de-messagerie) `NET-03`
+- [Synchronisation de l'heure vers l'extérieur](requetes/aql/12-investigation-par-protocole.md#net-04-synchronisation-de-lheure-vers-lextérieur) `NET-04`
+- [Trafic ICMP anormalement volumineux](requetes/aql/12-investigation-par-protocole.md#net-05-trafic-icmp-anormalement-volumineux) `NET-05`
+- [Machines les plus bavardes et répartition par application](requetes/aql/12-investigation-par-protocole.md#net-06-machines-les-plus-bavardes-et-répartition-par-application) `NET-06`
+- [Noms de serveur demandés en TLS par une machine](requetes/aql/12-investigation-par-protocole.md#net-07-noms-de-serveur-demandés-en-tls-par-une-machine) `NET-07`
+- [Certificats inhabituels vus sur le réseau](requetes/aql/12-investigation-par-protocole.md#net-08-certificats-inhabituels-vus-sur-le-réseau) `NET-08`
+
+## AQL : détections, identité et annuaire
+
+- [Extraction de tickets de service en RC4 (Kerberoasting)](requetes/aql/20-detections-identite.md#det-id-01-extraction-de-tickets-de-service-en-rc4-kerberoasting) `DET-ID-01`
+- [Tickets initiaux demandés en RC4 ou sans préauthentification (AS-REP)](requetes/aql/20-detections-identite.md#det-id-02-tickets-initiaux-demandés-en-rc4-ou-sans-préauthentification-as-rep) `DET-ID-02`
+- [Énumération de comptes par Kerberos](requetes/aql/20-detections-identite.md#det-id-03-énumération-de-comptes-par-kerberos) `DET-ID-03`
+- [Pulvérisation de mots de passe](requetes/aql/20-detections-identite.md#det-id-04-pulvérisation-de-mots-de-passe) `DET-ID-04`
+- [Réplication d'annuaire par une machine qui n'est pas un contrôleur (DCSync)](requetes/aql/20-detections-identite.md#det-id-05-réplication-dannuaire-par-une-machine-qui-nest-pas-un-contrôleur-dcsync) `DET-ID-05`
+- [Trafic de réplication d'annuaire depuis une machine hors liste](requetes/aql/20-detections-identite.md#det-id-06-trafic-de-réplication-dannuaire-depuis-une-machine-hors-liste) `DET-ID-06`
+- [Ajout d'un membre à un groupe d'administration](requetes/aql/20-detections-identite.md#det-id-07-ajout-dun-membre-à-un-groupe-dadministration) `DET-ID-07`
+- [Compte créé puis supprimé rapidement](requetes/aql/20-detections-identite.md#det-id-08-compte-créé-puis-supprimé-rapidement) `DET-ID-08`
+- [Création de comptes d'ordinateur par un utilisateur ordinaire](requetes/aql/20-detections-identite.md#det-id-09-création-de-comptes-dordinateur-par-un-utilisateur-ordinaire) `DET-ID-09`
+- [Préauthentification Kerberos désactivée sur un compte](requetes/aql/20-detections-identite.md#det-id-10-préauthentification-kerberos-désactivée-sur-un-compte) `DET-ID-10`
+- [Ajout d'un nom de service à un compte utilisateur](requetes/aql/20-detections-identite.md#det-id-11-ajout-dun-nom-de-service-à-un-compte-utilisateur) `DET-ID-11`
+- [Modification des attributs de délégation ou d'historique d'identifiant](requetes/aql/20-detections-identite.md#det-id-12-modification-des-attributs-de-délégation-ou-dhistorique-didentifiant) `DET-ID-12`
+- [Ouverture de session réseau NTLM depuis une machine inhabituelle avec un compte privilégié](requetes/aql/20-detections-identite.md#det-id-13-ouverture-de-session-réseau-ntlm-depuis-une-machine-inhabituelle-avec-un-compte-privilégié) `DET-ID-13`
+- [Compte désactivé ou expiré qui tente de se connecter](requetes/aql/20-detections-identite.md#det-id-14-compte-désactivé-ou-expiré-qui-tente-de-se-connecter) `DET-ID-14`
+- [Mot de passe d'un compte privilégié réinitialisé par un tiers](requetes/aql/20-detections-identite.md#det-id-15-mot-de-passe-dun-compte-privilégié-réinitialisé-par-un-tiers) `DET-ID-15`
+- [Cartographie de l'annuaire par requêtes LDAP larges](requetes/aql/20-detections-identite.md#det-id-16-cartographie-de-lannuaire-par-requêtes-ldap-larges) `DET-ID-16`
+
+## AQL : détections, réseau
+
+- [Balayage horizontal : une machine interne, un port, beaucoup de cibles](requetes/aql/21-detections-reseau.md#det-net-01-balayage-horizontal--une-machine-interne-un-port-beaucoup-de-cibles) `DET-NET-01`
+- [Balayage vertical : une machine interne, une cible, beaucoup de ports](requetes/aql/21-detections-reseau.md#det-net-02-balayage-vertical--une-machine-interne-une-cible-beaucoup-de-ports) `DET-NET-02`
+- [SMB sortant vers Internet](requetes/aql/21-detections-reseau.md#det-net-03-smb-sortant-vers-internet) `DET-NET-03`
+- [LDAP sortant vers Internet](requetes/aql/21-detections-reseau.md#det-net-04-ldap-sortant-vers-internet) `DET-NET-04`
+- [Authentification en clair sur le réseau](requetes/aql/21-detections-reseau.md#det-net-05-authentification-en-clair-sur-le-réseau) `DET-NET-05`
+- [Protocole qui ne correspond pas à son port](requetes/aql/21-detections-reseau.md#det-net-06-protocole-qui-ne-correspond-pas-à-son-port) `DET-NET-06`
+- [Trafic vers le réseau Tor](requetes/aql/21-detections-reseau.md#det-net-07-trafic-vers-le-réseau-tor) `DET-NET-07`
+- [Outil de prise en main à distance vu par le DNS](requetes/aql/21-detections-reseau.md#det-net-08-outil-de-prise-en-main-à-distance-vu-par-le-dns) `DET-NET-08`
+- [Machines qui interrogent des fournisseurs de DNS dynamique](requetes/aql/21-detections-reseau.md#det-net-09-machines-qui-interrogent-des-fournisseurs-de-dns-dynamique) `DET-NET-09`
+- [Rafale de requêtes DNS de type ANY](requetes/aql/21-detections-reseau.md#det-net-10-rafale-de-requêtes-dns-de-type-any) `DET-NET-10`
+- [Échecs DNS en excès](requetes/aql/21-detections-reseau.md#det-net-11-échecs-dns-en-excès) `DET-NET-11`
+- [Longueur moyenne des noms DNS anormale pour une machine](requetes/aql/21-detections-reseau.md#det-net-12-longueur-moyenne-des-noms-dns-anormale-pour-une-machine) `DET-NET-12`
+- [Serveur DHCP non autorisé](requetes/aql/21-detections-reseau.md#det-net-13-serveur-dhcp-non-autorisé) `DET-NET-13`
+- [Carte réseau inconnue sur le réseau](requetes/aql/21-detections-reseau.md#det-net-14-carte-réseau-inconnue-sur-le-réseau) `DET-NET-14`
+- [Empoisonnement de la table d'adresses (ARP)](requetes/aql/21-detections-reseau.md#det-net-15-empoisonnement-de-la-table-dadresses-arp) `DET-NET-15`
+- [Force brute sur le bureau à distance vue par le réseau](requetes/aql/21-detections-reseau.md#det-net-16-force-brute-sur-le-bureau-à-distance-vue-par-le-réseau) `DET-NET-16`
+- [Pic de trafic SMB depuis une machine](requetes/aql/21-detections-reseau.md#det-net-17-pic-de-trafic-smb-depuis-une-machine) `DET-NET-17`
+- [Trafic interdit pourtant accepté par le pare-feu](requetes/aql/21-detections-reseau.md#det-net-18-trafic-interdit-pourtant-accepté-par-le-pare-feu) `DET-NET-18`
+- [SSH vers un port non standard](requetes/aql/21-detections-reseau.md#det-net-19-ssh-vers-un-port-non-standard) `DET-NET-19`
+- [Exfiltration : gros volume sortant vers une destination nouvelle](requetes/aql/21-detections-reseau.md#det-net-20-exfiltration--gros-volume-sortant-vers-une-destination-nouvelle) `DET-NET-20`
+- [Volume élevé d'alertes d'intrusion pour une même machine](requetes/aql/21-detections-reseau.md#det-net-21-volume-élevé-dalertes-dintrusion-pour-une-même-machine) `DET-NET-21`
+- [Signature d'intrusion rare](requetes/aql/21-detections-reseau.md#det-net-22-signature-dintrusion-rare) `DET-NET-22`
+
+## AQL : détections, postes, serveurs et web
+
+- [Accès à la mémoire du processus d'authentification](requetes/aql/22-detections-systemes-web.md#det-win-01-accès-à-la-mémoire-du-processus-dauthentification) `DET-WIN-01`
+- [Copie de la base de l'annuaire](requetes/aql/22-detections-systemes-web.md#det-win-02-copie-de-la-base-de-lannuaire) `DET-WIN-02`
+- [Suppression des copies de sauvegarde locales](requetes/aql/22-detections-systemes-web.md#det-win-03-suppression-des-copies-de-sauvegarde-locales) `DET-WIN-03`
+- [Effacement des journaux](requetes/aql/22-detections-systemes-web.md#det-win-04-effacement-des-journaux) `DET-WIN-04`
+- [Reconnaissance du domaine en ligne de commande](requetes/aql/22-detections-systemes-web.md#det-win-05-reconnaissance-du-domaine-en-ligne-de-commande) `DET-WIN-05`
+- [Exécution à distance par service ou par instrumentation de gestion](requetes/aql/22-detections-systemes-web.md#det-win-06-exécution-à-distance-par-service-ou-par-instrumentation-de-gestion) `DET-WIN-06`
+- [Tâche planifiée créée pour lancer un interpréteur](requetes/aql/22-detections-systemes-web.md#det-win-07-tâche-planifiée-créée-pour-lancer-un-interpréteur) `DET-WIN-07`
+- [Nouveau compte local ajouté aux administrateurs](requetes/aql/22-detections-systemes-web.md#det-win-08-nouveau-compte-local-ajouté-aux-administrateurs) `DET-WIN-08`
+- [Désactivation de la protection ou du pare-feu local](requetes/aql/22-detections-systemes-web.md#det-win-09-désactivation-de-la-protection-ou-du-pare-feu-local) `DET-WIN-09`
+- [Téléchargement par un outil détourné du système](requetes/aql/22-detections-systemes-web.md#det-win-10-téléchargement-par-un-outil-détourné-du-système) `DET-WIN-10`
+- [Serveur web ou applicatif qui lance un interpréteur de commandes](requetes/aql/22-detections-systemes-web.md#det-lin-01-serveur-web-ou-applicatif-qui-lance-un-interpréteur-de-commandes) `DET-LIN-01`
+- [Ajout d'une clé SSH autorisée](requetes/aql/22-detections-systemes-web.md#det-lin-02-ajout-dune-clé-ssh-autorisée) `DET-LIN-02`
+- [Modification des droits d'élévation](requetes/aql/22-detections-systemes-web.md#det-lin-03-modification-des-droits-délévation) `DET-LIN-03`
+- [Tâche planifiée ajoutée ou modifiée](requetes/aql/22-detections-systemes-web.md#det-lin-04-tâche-planifiée-ajoutée-ou-modifiée) `DET-LIN-04`
+- [Chargement d'un module du noyau](requetes/aql/22-detections-systemes-web.md#det-lin-05-chargement-dun-module-du-noyau) `DET-LIN-05`
+- [Arrêt de la journalisation ou de l'audit](requetes/aql/22-detections-systemes-web.md#det-lin-06-arrêt-de-la-journalisation-ou-de-laudit) `DET-LIN-06`
+- [Commande de destruction de données](requetes/aql/22-detections-systemes-web.md#det-lin-07-commande-de-destruction-de-données) `DET-LIN-07`
+- [Envoi de fichier vers l'extérieur en ligne de commande](requetes/aql/22-detections-systemes-web.md#det-lin-08-envoi-de-fichier-vers-lextérieur-en-ligne-de-commande) `DET-LIN-08`
+- [Reconnaissance automatisée : rafale d'erreurs 4xx](requetes/aql/22-detections-systemes-web.md#det-web-01-reconnaissance-automatisée--rafale-derreurs-4xx) `DET-WEB-01`
+- [Agent utilisateur d'un outil d'attaque ou de commande à distance](requetes/aql/22-detections-systemes-web.md#det-web-02-agent-utilisateur-dun-outil-dattaque-ou-de-commande-à-distance) `DET-WEB-02`
+- [Porte dérobée web : un script appelé par très peu d'adresses](requetes/aql/22-detections-systemes-web.md#det-web-03-porte-dérobée-web--un-script-appelé-par-très-peu-dadresses) `DET-WEB-03`
+- [Tentative d'exploitation suivie d'une réponse positive](requetes/aql/22-detections-systemes-web.md#det-web-04-tentative-dexploitation-suivie-dune-réponse-positive) `DET-WEB-04`
+- [Force brute sur une page d'authentification](requetes/aql/22-detections-systemes-web.md#det-web-05-force-brute-sur-une-page-dauthentification) `DET-WEB-05`
+- [Poste interne qui télécharge un exécutable par le proxy](requetes/aql/22-detections-systemes-web.md#det-web-06-poste-interne-qui-télécharge-un-exécutable-par-le-proxy) `DET-WEB-06`
+
 ## ELK : bases et filtres Kibana (KQL)
 
 - [Une adresse, comme source ou comme client](requetes/elk/00-bases-kql.md#kql-01-une-adresse-comme-source-ou-comme-client) `KQL-01`

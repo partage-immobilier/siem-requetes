@@ -61,6 +61,19 @@ un champ inconnu, remplacer le nom de la première colonne par celui de son SIEM
 | `Database Name` | `cp.bdd_base` |
 | `Share Name` | `cp.partage_nom` |
 | `Object Name` | `cp.partage_fichier` |
+| `Failure Code` | `cp.krb_code_echec` |
+| `Authentication Package` | `cp.win_paquet_auth` |
+| `Workstation Name` | `cp.win_poste_appelant` |
+| `Object DN` | `cp.ad_objet` |
+| `Attribute Name` | `cp.ad_attribut` |
+| `LDAP Filter` | `cp.ldap_filtre` |
+| `Bind Type` | `cp.ldap_type_liaison` |
+| `SMB Operation` | `cp.smb_operation` |
+| `SSH Auth Method` | `cp.ssh_methode` |
+| `TLS Server Name` | `cp.tls_nom_serveur` |
+| `Certificate Subject` | `cp.tls_sujet` |
+| `Reason Code` | `cp.radius_raison` |
+| `Switch Port` | `cp.reseau_port_commutateur` |
 
 ## Valeurs propres au parsing
 
@@ -92,6 +105,11 @@ un champ inconnu, remplacer le nom de la première colonne par celui de son SIEM
 | `Endpoint Protection` | `ls.edr_type` |
 | `Linux OS` | `ls.linux_type` |
 | `Database Audit` | `ls.bdd_type` |
+| `Samba Server` | `ls.samba_type` |
+| `Directory Server` | `ls.ldap_type` |
+| `RADIUS Server` | `ls.radius_type` |
+| `Network Switch` | `ls.commutateur_type` |
+| `Network Sensor` | `ls.sonde_type` |
 
 ## Jeux de référence
 
@@ -105,6 +123,11 @@ un champ inconnu, remplacer le nom de la première colonne par celui de son SIEM
 | `Suspicious_User_Agents` | `rs.agents_suspects` |
 | `Authorized_DNS_Servers` | `rs.serveurs_dns_autorises` |
 | `Authorized_DHCP_Servers` | `rs.serveurs_dhcp_autorises` |
+| `Domain_Controllers_IP` | `rs.controleurs_domaine` |
+| `Dynamic_DNS_Domains` | `rs.domaines_dns_dynamiques` |
+| `Remote_Access_Tool_Domains` | `rs.domaines_acces_distant` |
+| `Tor_Exit_Nodes` | `rs.noeuds_tor` |
+| `Authorized_MAC_Addresses` | `rs.cartes_reseau_autorisees` |
 
 ## Motifs d'index Elasticsearch
 
