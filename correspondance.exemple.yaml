@@ -106,3 +106,30 @@ f.reseau_direction: network.direction
 f.pays: source.geo.country_iso_code
 f.waf_regle: rule.name
 f.erreur_niveau: log.level
+
+# --- Ajouts : proxy, messagerie, VPN, postes, Linux, bases de données, partages ---
+cp.proxy_action: Proxy Action
+val.proxy_bloque: blocked
+cp.mail_expediteur: Sender
+cp.mail_destinataire: Recipient
+cp.mail_objet: Subject
+cp.mail_action: Mail Action
+cp.mail_piece_jointe: Attachment Name
+cp.mail_verdict: Mail Verdict
+cp.vpn_ip_attribuee: Assigned IP
+cp.pays_source: Source Country
+cp.edr_menace: Threat Name
+cp.edr_action: EDR Action
+cp.fichier_chemin: File Path
+cp.fichier_empreinte: File Hash
+cp.win_processus_parent: Parent Process Name
+cp.linux_commande: Command
+cp.bdd_requete: SQL Statement
+cp.bdd_base: Database Name
+cp.partage_nom: Share Name
+cp.partage_fichier: Object Name
+ls.mail_type: Mail Gateway
+ls.vpn_type: VPN Gateway
+ls.edr_type: Endpoint Protection
+ls.linux_type: Linux OS
+ls.bdd_type: Database Audit

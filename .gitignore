@@ -1,5 +1,6 @@
 # Rien de propre à un environnement ne doit entrer dans ce dépôt.
 rendu/
+prive/
 *.locale.yaml
 *.local.*
 termes-interdits*.txt

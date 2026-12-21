@@ -10,7 +10,8 @@ Vérifie :
      (seuls les alias après AS sont admis) : les propriétés passent par {{cp.nom}} ;
   3. aucun identifiant de requête en double ;
   4. aucune adresse IP publique, aucune adresse e-mail ;
-  5. avec --interdits : aucun des termes de la liste privée (une expression par ligne, insensible à la casse)
+  5. requetes/ et INDEX.md sont à jour par rapport aux sources (relancer outils/rendre.py sinon) ;
+  6. avec --interdits : aucun des termes de la liste privée (une expression par ligne, insensible à la casse)
      n'apparaît dans les fichiers suivis. Cette liste contient par nature des termes identifiants :
      elle reste hors du dépôt.
 Code de sortie 0 si tout est propre, 1 sinon.
@@ -46,7 +47,7 @@ def main() -> int:
             definies.add(ligne.split(":", 1)[0].strip())
     utilisees, ids, nb = set(), {}, 0
     for d in ("aql", "elk"):
-        for f in sorted((RACINE / d).glob("*.md")):
+        for f in sorted((RACINE / "sources" / d).glob("*.md")):
             texte = f.read_text(encoding="utf-8")
             utilisees |= set(CLE.findall(texte))
             for i in TITRE.findall(texte):
@@ -64,6 +65,15 @@ def main() -> int:
         pb.append(f"clé utilisée mais absente de correspondance.exemple.yaml : {c}")
     for c in sorted(definies - utilisees):
         pb.append(f"clé définie mais jamais utilisée : {c}")
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, str(RACINE / "outils" / "rendre.py"), "--sortie", str(pathlib.Path(tmp) / "requetes")],
+                       check=True, capture_output=True)
+        for g in sorted(pathlib.Path(tmp).rglob("*.md")):
+            rel = g.relative_to(tmp)
+            actuel = RACINE / rel
+            if not actuel.exists() or actuel.read_text(encoding="utf-8") != g.read_text(encoding="utf-8"):
+                pb.append(f"{rel} n'est pas à jour : relancer python3 outils/rendre.py")
     interdits = []
     if args.interdits:
         interdits = [l.strip().lower() for l in args.interdits.read_text(encoding="utf-8").splitlines()

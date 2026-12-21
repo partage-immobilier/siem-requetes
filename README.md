@@ -1,76 +1,68 @@
 # Requêtes SIEM : QRadar (AQL) et Elastic (KQL, ES|QL, DSL)
 
-Bibliothèque de requêtes d'investigation et de contrôle pour un centre opérationnel de sécurité.
-Elle couvre la collecte, le pare-feu applicatif, l'anti-DDoS, le DNS, l'authentification et l'annuaire,
-le DHCP, la détection d'intrusion, le pare-feu, le proxy, le serveur web, les offenses et la chasse.
+217 requêtes d'investigation prêtes à copier, classées par question.
 
-## Le principe : des noms neutres
+## Comment s'en servir
 
-Chaque environnement nomme à sa façon ses propriétés extraites, ses groupes de sources, ses jeux de référence
-et ses index. Ce dépôt n'en contient aucun. Les requêtes utilisent des clés neutres entre doubles accolades :
+1. Ouvrir **[INDEX.md](INDEX.md)** et chercher sa question (Ctrl+F) : « le WAF a-t-il bloqué cette adresse »,
+   « le proxy a-t-il bloqué cet utilisateur », « pourquoi ce compte est-il verrouillé »...
+2. Copier la requête.
+3. Changer ce qu'indique la ligne **À modifier** juste au-dessus : en général une adresse ou un nom entre
+   chevrons (`<ip>`, `<utilisateur>`) et la période.
+4. Lancer.
 
-| Clé | Ce qu'elle désigne | Rendu |
-|---|---|---|
-| `{{cp.nom}}` | propriété personnalisée QRadar | `"Nom réel"` entre guillemets doubles |
-| `{{val.nom}}` | valeur propre au parsing (par exemple le code du mode bloquant) | valeur telle quelle |
-| `{{ls.nom}}` | type ou groupe de sources de journaux | valeur telle quelle |
-| `{{rs.nom}}` | jeu de référence | valeur telle quelle |
-| `{{idx.nom}}` | motif d'index Elasticsearch | valeur telle quelle |
-| `{{f.nom}}` | champ Elasticsearch | valeur telle quelle |
+Exemple, « qu'est-ce que le WAF a bloqué pour cette adresse sur ce créneau ? » (`QF-01`) : on remplace `<ip>`
+et les deux dates de la dernière ligne, rien d'autre.
 
-Les champs standards de QRadar (`sourceip`, `username`, `qid`, `starttime`...) et ses fonctions
-(`LOGSOURCENAME`, `QIDNAME`, `REFERENCESETCONTAINS`...) sont écrits tels quels : ils sont les mêmes partout.
+## Si une requête ne renvoie rien
 
-Les variables de travail sont entre chevrons (`<ip>`, `<hote>`, `<utilisateur>`) et se remplacent à la main
-au moment de lancer la requête.
+- **La période** : `LAST 24 HOURS` se remplace par `LAST 7 DAYS`, ou par un créneau exact
+  `START '2026-01-15 08:00' STOP '2026-01-15 10:00'`.
+- **Les noms de champs** : les noms entre guillemets doubles (`"WAF Action"`, `"HTTP Host"`) et les noms de
+  sources (`'Web Proxy'`) sont des exemples. Chaque SIEM a les siens : la liste complète est dans
+  **[CHAMPS.md](CHAMPS.md)**. Les champs sans guillemets (`sourceip`, `username`, `starttime`) sont standards.
+- **La collecte** : une recherche vide ne prouve rien tant que la source envoie bien ses journaux (`COL-01`).
 
-## Utilisation
+## Domaines couverts
 
-1. Copier `correspondance.exemple.yaml` **en dehors du dépôt** et y mettre les noms réels de l'environnement.
-2. Produire les requêtes prêtes à coller :
+| Domaine | Requêtes |
+|---|---|
+| Questions fréquentes (WAF, proxy, pare-feu, comptes, adresses) | QF-01 à 18 |
+| Gabarits et santé de la collecte | BASE, COL |
+| Pare-feu applicatif, anti-DDoS, DNS | WAF, DDOS, DNS |
+| Authentification et annuaire, postes Windows, partages de fichiers | AUTH, POSTE, PART |
+| DHCP, détection d'intrusion | DHCP, IDS |
+| Pare-feu, proxy, serveur web | PF, PROXY, WEB |
+| Messagerie, accès distant | MAIL, VPN |
+| Protection des postes, Linux, bases de données | EDR, LINUX, BDD |
+| Offenses, règles, chasse | OFF, CHA |
+| Elastic : filtres Kibana, ES\|QL, DSL | KQL, ESQL, DSL |
+
+## Adapter toute la bibliothèque à son SIEM en une fois
+
+Pour ne pas remplacer les noms de champs à la main à chaque requête :
+
+1. Copier `correspondance.exemple.yaml` **en dehors du dépôt** et y écrire ses vrais noms de champs, une ligne par nom.
+2. Lancer :
 
 ```bash
-python3 outils/rendre.py --correspondance /chemin/prive/correspondance.locale.yaml --sortie /chemin/prive/rendu
+python3 outils/rendre.py --correspondance /chemin/prive/correspondance.locale.yaml --sortie /chemin/prive/requetes
 ```
 
-3. Au quotidien, retrouver et afficher une seule requête :
-
-```bash
-python3 outils/rendre.py --liste | grep -i dns
-python3 outils/rendre.py --id DNS-03 --correspondance /chemin/prive/correspondance.locale.yaml
-```
-
-Sans option, `rendre.py` utilise le fichier d'exemple et écrit dans `rendu/` (dossier ignoré par git) :
-les requêtes sont alors lisibles, avec des noms fictifs.
-
-## Contenu
-
-| Fichier | Domaine | Requêtes |
-|---|---|---|
-| `aql/00-bases.md` | gabarits AQL | BASE-01 à 10 |
-| `aql/01-sante-collecte.md` | santé de la collecte | COL-01 à 08 |
-| `aql/02-waf.md` | pare-feu applicatif | WAF-01 à 15 |
-| `aql/03-anti-ddos-dns.md` | anti-DDoS, DNS | DDOS-01 à 06, DNS-01 à 07 |
-| `aql/04-authentification-annuaire.md` | Windows, annuaire | AUTH-01 à 15 |
-| `aql/05-dhcp-ids.md` | DHCP, détection d'intrusion | DHCP-01 à 06, IDS-01 à 07 |
-| `aql/06-pare-feu-proxy-web.md` | pare-feu, proxy, serveur web | PF-01 à 09, PROXY-01 à 04, WEB-01 à 06 |
-| `aql/07-offenses-regles-chasse.md` | offenses, règles, chasse | OFF-01 à 08, CHA-01 à 06 |
-| `elk/00-bases-kql.md` | filtres Kibana | KQL-01 à 23 |
-| `elk/01-agregations-esql.md` | agrégations ES\|QL | ESQL-01 à 18 |
-| `elk/02-agregations-dsl.md` | agrégations DSL | DSL-01 à 07 |
+On obtient la même bibliothèque, index compris, avec ses propres noms : tout devient prêt à coller.
+Une seule requête : `python3 outils/rendre.py --id QF-01 --correspondance /chemin/prive/correspondance.locale.yaml`.
 
 ## État et limites
 
-- Les requêtes sont écrites à partir de la syntaxe documentée des deux produits. Elles sont à valider sur
-  l'instance visée avant de s'y fier : les fonctions disponibles et les noms de catégories varient selon les versions.
-- Les seuils (`> 10`, `> 100`...) sont des points de départ à ajuster au volume de l'environnement.
-- Une requête sur la charge utile brute (`UTF8(payload)`) est coûteuse : toujours borner par un type de source
-  et une fenêtre courte.
-- Une recherche qui ne renvoie rien ne prouve rien tant que la collecte n'a pas été vérifiée (`COL-01`).
+- Requêtes écrites d'après la syntaxe documentée des deux produits, à valider sur l'instance visée : les fonctions
+  et les noms de catégories varient selon les versions.
+- Les seuils (`> 10`, `> 100`) sont des points de départ à ajuster.
+- Une recherche dans la charge utile brute (`UTF8(payload)`) est coûteuse : fenêtre courte et type de source obligatoires.
 
-## Règles de contribution
+## Organisation du dépôt et contribution
 
-- Aucun nom d'organisation, d'application, de serveur, de compte ni d'adresse réelle.
-- Aucun nom de propriété, de groupe, de jeu de référence ou d'index propre à un environnement : uniquement des clés.
-- Toute nouvelle clé est ajoutée à `correspondance.exemple.yaml` avec une valeur fictive.
-- Avant chaque commit : `python3 outils/verifier.py` (ajouter `--interdits` avec une liste privée de termes à proscrire).
+- `requetes/`, `INDEX.md`, `CHAMPS.md` : générés, ne pas les modifier à la main.
+- `sources/` : les requêtes d'origine, écrites avec des clés neutres (`{{cp.nom}}`, `{{ls.nom}}`...) définies dans
+  `correspondance.exemple.yaml`. Pour ajouter une requête : l'écrire dans `sources/`, puis `python3 outils/rendre.py`.
+- Aucun nom d'organisation, d'application, de serveur, de compte ni d'adresse réelle ; aucun nom de champ propre
+  à un environnement. Contrôle avant chaque commit : `python3 outils/verifier.py`.
