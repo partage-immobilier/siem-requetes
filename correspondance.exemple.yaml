@@ -1,0 +1,108 @@
+# Correspondance entre les noms neutres du dépôt et les noms réels d'un environnement.
+# Ce fichier est un EXEMPLE fictif. Copier ce fichier HORS du dépôt, le remplir avec les vrais noms,
+# puis : python3 outils/rendre.py --correspondance /chemin/prive/correspondance.locale.yaml
+# Format : une ligne « cle: valeur ». Pas de guillemets, pas d'imbrication.
+
+# --- QRadar : propriétés personnalisées (rendues entre guillemets doubles) ---
+cp.http_host: HTTP Host
+cp.http_uri: HTTP URI
+cp.http_method: HTTP Method
+cp.http_status: HTTP Status
+cp.http_user_agent: HTTP User Agent
+cp.http_referer: HTTP Referer
+cp.client_ip_reelle: Client IP
+cp.waf_politique: WAF Policy
+cp.waf_module: WAF Module
+cp.waf_signature: WAF Signature
+cp.waf_signature_id: WAF Signature ID
+cp.waf_action: WAF Action
+cp.ddos_attaque: DDoS Attack Name
+cp.ddos_action: DDoS Action
+cp.dns_requete: DNS Query
+cp.dns_type: DNS Query Type
+cp.dns_reponse: DNS Response Code
+cp.win_event_id: Event ID
+cp.win_logon_type: Logon Type
+cp.win_statut: Status Code
+cp.win_chiffrement_ticket: Ticket Encryption Type
+cp.win_service: Service Name
+cp.win_processus: Process Name
+cp.win_ligne_commande: Command Line
+cp.win_groupe: Group Name
+cp.win_cible: Target Username
+cp.dhcp_mac: MAC Address
+cp.dhcp_nom_hote: Client Hostname
+cp.ids_signature: IDS Signature
+cp.ids_classification: IDS Classification
+cp.ids_priorite: IDS Priority
+cp.pf_action: Firewall Action
+cp.pf_regle: Firewall Rule
+cp.proxy_categorie: URL Category
+cp.octets_envoyes: Bytes Sent
+
+# --- QRadar : valeurs propres au parsing ---
+val.waf_passif: detect
+val.waf_bloquant: block
+val.pf_refus: deny
+val.pf_accepte: allow
+
+# --- QRadar : types et groupes de sources de journaux ---
+ls.waf_type: Web Application Firewall
+ls.waf_groupe: WAF
+ls.ddos_type: Anti DDoS
+ls.dns_type: DNS Server
+ls.windows_type: Microsoft Windows Security Event Log
+ls.dhcp_type: DHCP Server
+ls.ids_type: Intrusion Detection System
+ls.pf_type: Firewall
+ls.proxy_type: Web Proxy
+ls.web_type: Apache HTTP Server
+ls.ad_groupe: Domain Controllers
+
+# --- QRadar : jeux de référence ---
+rs.waf_hotes_proteges: WAF_Protected_Hosts
+rs.ip_menace: Threat_IPs
+rs.ip_scanners_autorises: Authorized_Scanners
+rs.comptes_privilegies: Privileged_Accounts
+rs.comptes_de_service: Service_Accounts
+rs.agents_suspects: Suspicious_User_Agents
+rs.serveurs_dns_autorises: Authorized_DNS_Servers
+rs.serveurs_dhcp_autorises: Authorized_DHCP_Servers
+
+# --- Elasticsearch / Kibana : motifs d'index ---
+idx.web_acces: logs-web.access-*
+idx.web_erreur: logs-web.error-*
+idx.auth: logs-auth-*
+idx.dns: logs-dns-*
+idx.reseau: logs-network-*
+idx.waf: logs-waf-*
+
+# --- Elasticsearch / Kibana : champs (ECS dans l'exemple) ---
+f.horodatage: @timestamp
+f.source_ip: source.ip
+f.client_ip: client.ip
+f.dest_ip: destination.ip
+f.dest_port: destination.port
+f.http_host: url.domain
+f.http_uri: url.path
+f.http_requete: url.query
+f.http_methode: http.request.method
+f.http_statut: http.response.status_code
+f.http_octets: http.response.body.bytes
+f.http_duree: event.duration
+f.http_referer: http.request.referrer
+f.user_agent: user_agent.original
+f.utilisateur: user.name
+f.resultat: event.outcome
+f.action: event.action
+f.code: event.code
+f.hote: host.name
+f.message: message
+f.dns_question: dns.question.name
+f.dns_type: dns.question.type
+f.dns_code: dns.response_code
+f.reseau_octets: network.bytes
+f.reseau_direction: network.direction
+f.pays: source.geo.country_iso_code
+f.waf_regle: rule.name
+f.erreur_niveau: log.level
